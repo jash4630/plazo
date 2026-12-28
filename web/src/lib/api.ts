@@ -1,4 +1,5 @@
 // Único punto de contacto con el servidor. Las pantallas nunca llaman a Supabase directamente.
+import { tr } from './i18n'
 import { supabase } from './supabase'
 import type { Attachment, Comment, Notice, Permission, Profile, Role, Task, TaskDraft } from './types'
 
@@ -11,11 +12,11 @@ async function run<T>(query: PromiseLike<{ data: T | null; error: { message: str
   return data as T
 }
 function translate(m: string) {
-  if (/failed to fetch|network/i.test(m)) return 'No hay conexión con el servidor. Comprueba internet y vuelve a intentarlo.'
-  if (/row-level security|permission denied/i.test(m)) return 'No tienes permiso para hacer este cambio.'
-  if (/invalid login/i.test(m)) return 'El correo o la contraseña no son correctos.'
-  if (/already registered/i.test(m)) return 'Ya existe una cuenta con ese correo.'
-  return m
+  if (/failed to fetch|network/i.test(m)) return tr('No hay conexión con el servidor. Comprueba internet y vuelve a intentarlo.')
+  if (/row-level security|permission denied/i.test(m)) return tr('No tienes permiso para hacer este cambio.')
+  if (/invalid login/i.test(m)) return tr('El correo o la contraseña no son correctos.')
+  if (/already registered/i.test(m)) return tr('Ya existe una cuenta con ese correo.')
+  return tr(m) // los mensajes de la base de datos también están traducidos
 }
 
 export const auth = {
@@ -57,7 +58,7 @@ export const comments = {
 export const files = {
   list: (taskId: string) => run<Attachment[]>(supabase.from('attachments').select('*').eq('task_id', taskId).order('created_at')),
   async upload(taskId: string, file: File) {
-    if (file.size > MAX_FILE) throw new Error('El archivo supera el máximo de 10 MB.')
+    if (file.size > MAX_FILE) throw new Error(tr('El archivo supera el máximo de 10 MB.'))
     const ext = file.name.match(/\.[A-Za-z0-9]{1,10}$/)?.[0] ?? ''
     const path = `${taskId}/${crypto.randomUUID()}${ext}`
     const mime = file.type || 'application/octet-stream'

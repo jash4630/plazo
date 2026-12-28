@@ -1,5 +1,6 @@
 package app.plazo.ui
 
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,35 +46,56 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.plazo.R
+import app.plazo.data.Notice
 import app.plazo.data.Task
 import app.plazo.data.localTime
+import app.plazo.i18n.I18n
+import app.plazo.i18n.tr
+import app.plazo.reminders.Notifier
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.abs
 
-val SPANISH: Locale = Locale("es", "ES")
-val PRIORITIES = mapOf(1 to "Baja", 2 to "Normal", 3 to "Alta", 4 to "Urgente")
-val ROLES = mapOf("admin" to "Administrador", "member" to "Miembro", "guest" to "Colaborador limitado")
-val RECURRENCES = mapOf(
-    "none" to "No se repite", "daily" to "Por días", "weekly" to "Por semanas", "monthly" to "Por meses", "yearly" to "Por años",
+val PRIORITIES get() = mapOf(1 to tr("Baja"), 2 to tr("Normal"), 3 to tr("Alta"), 4 to tr("Urgente"))
+val ROLES get() = mapOf("admin" to tr("Administrador"), "member" to tr("Miembro"), "guest" to tr("Colaborador limitado"))
+val RECURRENCES get() = mapOf(
+    "none" to tr("No se repite"), "daily" to tr("Por días"), "weekly" to tr("Por semanas"), "monthly" to tr("Por meses"), "yearly" to tr("Por años"),
 )
 
 fun formatDate(date: LocalDate): String =
-    date.format(DateTimeFormatter.ofPattern(if (date.year == LocalDate.now().year) "EEE d MMM" else "EEE d MMM yyyy", SPANISH))
-fun formatStamp(stamp: String): String = localTime(stamp).format(DateTimeFormatter.ofPattern("d MMM, HH:mm", SPANISH))
+    date.format(DateTimeFormatter.ofPattern(if (date.year == LocalDate.now().year) "EEE d MMM" else "EEE d MMM yyyy", I18n.locale))
+fun formatStamp(stamp: String): String = localTime(stamp).format(DateTimeFormatter.ofPattern("d MMM, HH:mm", I18n.locale))
 fun formatDue(task: Task): String =
-    task.due?.let { date -> formatDate(date) + task.dueTime?.let { ", ${it.take(5)}" }.orEmpty() } ?: "Sin fecha límite"
+    task.due?.let { date -> formatDate(date) + task.dueTime?.let { ", ${it.take(5)}" }.orEmpty() } ?: tr("Sin fecha límite")
 
 fun recurrenceLabel(task: Task): String {
-    val (one, many) = when (task.recurrence) {
-        "daily" -> "día" to "días"
-        "weekly" -> "semana" to "semanas"
-        "monthly" -> "mes" to "meses"
-        "yearly" -> "año" to "años"
+    val single = task.recurrenceInterval == 1
+    val text = when (task.recurrence) {
+        "daily" -> if (single) "Cada día" else "Cada {0} días"
+        "weekly" -> if (single) "Cada semana" else "Cada {0} semanas"
+        "monthly" -> if (single) "Cada mes" else "Cada {0} meses"
+        "yearly" -> if (single) "Cada año" else "Cada {0} años"
         else -> return ""
     }
-    return if (task.recurrenceInterval == 1) "Cada $one" else "Cada ${task.recurrenceInterval} $many"
+    return tr(text, task.recurrenceInterval)
+}
+
+/** Texto de un aviso en el idioma actual. Los anteriores a 003_idiomas.sql solo existen en español. */
+fun noticeText(notice: Notice): String {
+    val data = notice.data ?: return notice.message
+    val text = when (notice.type) {
+        "task_request" -> "{0} te propone: {1}"
+        "task_accepted" -> if (data.changed) "{0} ha aceptado con cambios: {1}" else "{0} ha aceptado: {1}"
+        "task_rejected" -> "{0} ha rechazado: {1}"
+        "task_done" -> "{0} ha completado: {1}"
+        "task_modified" -> "{0} ha modificado: {1}"
+        "comment" -> "{0} ha comentado en: {1}"
+        "user_pending" -> "{0} quiere acceder. Apruébalo en Personas."
+        else -> return notice.message
+    }
+    val base = tr(text, data.actor, data.title)
+    val due = data.due ?: return if (data.note == null) base else "$base (${data.note})"
+    return tr("{0} (vence el {1})", base, formatDate(LocalDate.parse(due)))
 }
 
 /** Botón que despliega una lista de opciones. */
@@ -118,7 +141,7 @@ fun Countdown(task: Task) {
             Text(abs(days).toString(), color = if (days > 7) colors.onSurface else ink,
                 style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
-                when { days == -1 -> "día tarde"; days < 0 -> "días tarde"; days == 1 -> "día"; else -> "días" },
+                when { days == -1 -> tr("día tarde"); days < 0 -> tr("días tarde"); days == 1 -> tr("día"); else -> tr("días") },
                 color = ink, style = MaterialTheme.typography.labelMedium, maxLines = 1,
             )
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -142,11 +165,11 @@ fun TaskCard(task: Task, detail: String?, onToggle: (() -> Unit)?, onOpen: () ->
                     task.title, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis,
                     textDecoration = if (task.done) TextDecoration.LineThrough else null,
                 )
-                val moment = if (task.done && task.completedAt != null) "Completada el ${formatStamp(task.completedAt)}" else formatDue(task)
+                val moment = if (task.done && task.completedAt != null) tr("Completada el {0}", formatStamp(task.completedAt)) else formatDue(task)
                 val parts = listOf(moment, task.category, recurrenceLabel(task), detail.orEmpty()).filter { it.isNotBlank() }
                 Text(parts.joinToString(", "), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 if (task.priority >= 3) Text(
-                    "Prioridad ${PRIORITIES[task.priority]?.lowercase()}", fontWeight = FontWeight.SemiBold,
+                    tr("Prioridad {0}", PRIORITIES[task.priority].orEmpty().lowercase()), fontWeight = FontWeight.SemiBold,
                     color = if (task.priority == 4) urgency.hot else urgency.warm, style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -177,9 +200,23 @@ fun PasswordField(value: String, label: String, hint: String? = null, onChange: 
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     painterResource(if (visible) R.drawable.ic_eye_off else R.drawable.ic_eye),
-                    contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña",
+                    contentDescription = if (visible) tr("Ocultar contraseña") else tr("Mostrar contraseña"),
                 )
             }
         },
     )
+}
+
+/** Cambia el idioma y vuelve a crear la pantalla para aplicarlo en todas partes. */
+@Composable
+fun LanguagePicker(modifier: Modifier = Modifier) {
+    val activity = LocalContext.current as? ComponentActivity
+    val names = mapOf("auto" to tr("Como el sistema"), "es" to "Español", "ca" to "Català", "en" to "English")
+    Picker(I18n.setting, I18n.OPTIONS.associateWith { names[it].orEmpty() }, modifier) { value ->
+        activity?.let {
+            I18n.save(it, value)
+            Notifier.createChannels(it)
+            it.recreate()
+        }
+    }
 }

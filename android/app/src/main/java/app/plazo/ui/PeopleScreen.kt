@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.plazo.data.Profile
 import app.plazo.data.Snapshot
+import app.plazo.i18n.tr
 
 @Composable
 fun PeopleScreen(vm: AppViewModel, data: Snapshot, me: String, role: String) {
@@ -43,22 +44,22 @@ fun PeopleScreen(vm: AppViewModel, data: Snapshot, me: String, role: String) {
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("Personas y ajustes", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        Text(tr("Personas y ajustes"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
 
         val unread = data.notices.count { it.readAt == null }
-        SectionTitle(if (unread > 0) "Avisos ($unread sin leer)" else "Avisos")
-        if (data.notices.isEmpty()) Hint("Aquí verás solicitudes, respuestas y comentarios.")
+        SectionTitle(if (unread > 0) tr("Avisos ({0} sin leer)", unread) else tr("Avisos"))
+        if (data.notices.isEmpty()) Hint(tr("Aquí verás solicitudes, respuestas y comentarios."))
         data.notices.take(10).forEach { notice ->
             val exists = data.tasks.any { it.id == notice.taskId }
             Column(Modifier.fillMaxWidth().clickable(enabled = exists) { vm.openTask(notice.taskId) }.padding(vertical = 6.dp)) {
-                Text(notice.message, fontWeight = if (notice.readAt == null) FontWeight.SemiBold else FontWeight.Normal)
+                Text(noticeText(notice), fontWeight = if (notice.readAt == null) FontWeight.SemiBold else FontWeight.Normal)
                 Text(formatStamp(notice.createdAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (unread > 0) TextButton(onClick = { vm.act { markNoticesRead() } }) { Text("Marcar como leídos") }
+        if (unread > 0) TextButton(onClick = { vm.act { markNoticesRead() } }) { Text(tr("Marcar como leídos")) }
 
-        SectionTitle("Quién puede asignarme tareas")
-        Hint(if (others.isEmpty()) "Aún no hay más personas con acceso." else "Lo que te propongan llegará como solicitud: tú decides si la aceptas.")
+        SectionTitle(tr("Quién puede asignarme tareas"))
+        Hint(if (others.isEmpty()) tr("Aún no hay más personas con acceso.") else tr("Lo que te propongan llegará como solicitud: tú decides si la aceptas."))
         others.forEach { person ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PersonName(person, Modifier.weight(1f))
@@ -70,36 +71,39 @@ fun PeopleScreen(vm: AppViewModel, data: Snapshot, me: String, role: String) {
         }
 
         if (role == "admin") {
-            SectionTitle("Usuarios y roles")
-            Hint("Los miembros crean y asignan tareas. Los colaboradores limitados solo reciben, completan y comentan.")
+            SectionTitle(tr("Usuarios y roles"))
+            Hint(tr("Los miembros crean y asignan tareas. Los colaboradores limitados solo reciben, completan y comentan."))
             data.profiles.sortedBy { it.active }.forEach { person ->
                 PersonName(person, Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Picker(person.role, ROLES, Modifier.weight(1f), enabled = !busy) { value -> vm.act("Rol actualizado") { setRole(person.id, value) } }
+                    Picker(person.role, ROLES, Modifier.weight(1f), enabled = !busy) { value -> vm.act(tr("Rol actualizado")) { setRole(person.id, value) } }
                     if (person.id != me) OutlinedButton(
-                        onClick = { vm.act(if (person.active) "Acceso retirado" else "Acceso concedido") { setActive(person.id, !person.active) } },
+                        onClick = { vm.act(if (person.active) tr("Acceso retirado") else tr("Acceso concedido")) { setActive(person.id, !person.active) } },
                         enabled = !busy,
-                    ) { Text(if (person.active) "Retirar acceso" else "Dar acceso") }
+                    ) { Text(if (person.active) tr("Retirar acceso") else tr("Dar acceso")) }
                 }
             }
         }
 
-        SectionTitle("Avisos en segundo plano")
-        Hint("Si llegan tarde, quita la restricción de batería a JashFlow en los ajustes de Android.")
-        OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) { Text("Ajustes de batería") }
+        SectionTitle(tr("Avisos en segundo plano"))
+        Hint(tr("Si llegan tarde, quita la restricción de batería a JashFlow en los ajustes de Android."))
+        OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) { Text(tr("Ajustes de batería")) }
 
-        SectionTitle("Aspecto")
-        Picker(theme, mapOf("auto" to "Como el sistema", "light" to "Claro", "dark" to "Oscuro")) { vm.setTheme(it) }
+        SectionTitle(tr("Aspecto"))
+        Picker(theme, mapOf("auto" to tr("Como el sistema"), "light" to tr("Claro"), "dark" to tr("Oscuro"))) { vm.setTheme(it) }
 
-        SectionTitle("Tu cuenta")
+        SectionTitle(tr("Idioma"))
+        LanguagePicker()
+
+        SectionTitle(tr("Tu cuenta"))
         data.profiles.find { it.id == me }?.let { PersonName(it) }
-        PasswordField(password, "Nueva contraseña", "Mínimo 10 caracteres.") { password = it }
+        PasswordField(password, tr("Nueva contraseña"), tr("Mínimo 10 caracteres.")) { password = it }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
-                onClick = { vm.act("Contraseña cambiada", onDone = { password = "" }) { changePassword(password) } },
+                onClick = { vm.act(tr("Contraseña cambiada"), onDone = { password = "" }) { changePassword(password) } },
                 enabled = password.length >= 10 && !busy,
-            ) { Text("Cambiar contraseña") }
-            OutlinedButton(onClick = vm::signOut) { Text("Cerrar sesión") }
+            ) { Text(tr("Cambiar contraseña")) }
+            OutlinedButton(onClick = vm::signOut) { Text(tr("Cerrar sesión")) }
         }
     }
 }
@@ -109,7 +113,7 @@ private fun PersonName(person: Profile, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(person.name, fontWeight = FontWeight.Medium)
         Text(
-            person.email + if (person.active) "" else " (sin acceso)",
+            person.email + if (person.active) "" else " (${tr("sin acceso")})",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

@@ -1,6 +1,7 @@
 package app.plazo.data
 
 import app.plazo.BuildConfig
+import app.plazo.i18n.tr
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -61,14 +62,14 @@ class Api(private val sessions: SessionStore) {
     private suspend fun openSession(path: String, data: JsonObject) {
         val text = execute(builder("/auth/v1/$path").post(body(data)).build())
         if ("access_token" !in json.parseToJsonElement(text).jsonObject) {
-            throw ApiException("Cuenta creada, pero Supabase exige confirmar el correo. Revisa la fase 1 de la guía.", 0)
+            throw ApiException(tr("Cuenta creada, pero Supabase exige confirmar el correo. Revisa la fase 1 de la guía."), 0)
         }
         sessions.save(json.decodeFromString<Session>(text))
     }
 
     /** Devuelve un token válido. El cerrojo evita renovarlo dos veces a la vez. */
     private suspend fun token(): String = refreshLock.withLock {
-        val current = sessions.session.value ?: throw ApiException("Vuelve a iniciar sesión.", 401)
+        val current = sessions.session.value ?: throw ApiException(tr("Vuelve a iniciar sesión."), 401)
         if (current.expiresAt - 60 > System.currentTimeMillis() / 1000) return@withLock current.accessToken
         try {
             openSession("token?grant_type=refresh_token", obj("refresh_token" to current.refreshToken))
@@ -76,7 +77,7 @@ class Api(private val sessions: SessionStore) {
             if (e.code in listOf(400, 401, 403)) sessions.clear()
             throw e
         }
-        sessions.session.value?.accessToken ?: throw ApiException("Vuelve a iniciar sesión.", 401)
+        sessions.session.value?.accessToken ?: throw ApiException(tr("Vuelve a iniciar sesión."), 401)
     }
 
     // ---- Datos ----
@@ -157,7 +158,7 @@ class Api(private val sessions: SessionStore) {
                 text
             }
         } catch (e: IOException) {
-            throw ApiException("No hay conexión con el servidor. Comprueba internet y vuelve a intentarlo.", 0)
+            throw ApiException(tr("No hay conexión con el servidor. Comprueba internet y vuelve a intentarlo."), 0)
         }
     }
 
@@ -166,12 +167,12 @@ class Api(private val sessions: SessionStore) {
         val message = listOf("message", "msg", "error_description", "error")
             .firstNotNullOfOrNull { (fields[it] as? JsonPrimitive)?.contentOrNull }.orEmpty()
         return when {
-            message.contains("invalid login", true) -> "El correo o la contraseña no son correctos."
-            message.contains("already registered", true) -> "Ya existe una cuenta con ese correo."
+            message.contains("invalid login", true) -> tr("El correo o la contraseña no son correctos.")
+            message.contains("already registered", true) -> tr("Ya existe una cuenta con ese correo.")
             message.contains("row-level security", true) || message.contains("permission denied", true) ->
-                "No tienes permiso para hacer este cambio."
-            message.isBlank() -> "El servidor ha respondido con un error ($code)."
-            else -> message
+                tr("No tienes permiso para hacer este cambio.")
+            message.isBlank() -> tr("El servidor ha respondido con un error ({0}).", code)
+            else -> tr(message) // los mensajes de la base de datos también están traducidos
         }
     }
 

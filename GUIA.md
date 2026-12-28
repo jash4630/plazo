@@ -39,6 +39,7 @@ Ninguno pide tarjeta para estos planes. Al no haber tarjeta, si superas un lími
 2. Pulsa **New project**. Ponle el nombre `plazo`, genera una contraseña de base de datos, guárdala y elige una región europea.
 3. Cuando termine de crearse, abre **SQL Editor** y pulsa **New query**.
 4. Copia todo el contenido de `supabase/schema.sql`, pégalo y pulsa **Run**. Si Supabase advierte de una operación delicada, acéptala. Debe aparecer *Success*.
+   Después, haz lo mismo con `supabase/003_idiomas.sql`.
 5. Abre **Authentication > Sign In / Providers > Email**:
    - Desactiva **Confirm email**. El correo gratuito de Supabase no llega a personas ajenas a tu cuenta. En su lugar, un administrador aprueba a cada usuario.
    - Pon la longitud mínima de contraseña en **10**.
@@ -210,6 +211,7 @@ Edita los archivos, abre GitHub Desktop, pulsa **Commit to main** y después **P
 | Quiero cambiar | Archivo |
 |---|---|
 | Días u hora de los avisos | `android/.../reminders/Reminders.kt` |
+| Textos e idiomas (español, catalán e inglés) | `web/src/lib/texts.ts` y `android/.../i18n/Texts.kt` |
 | Colores | `web/src/styles.css` y `android/.../ui/Theme.kt` |
 | Reglas de permisos, repeticiones y avisos entre personas | `supabase/schema.sql` |
 | Comunicación con el servidor | `web/src/lib/api.ts` y `android/.../data/Repository.kt` |
@@ -218,7 +220,7 @@ Edita los archivos, abre GitHub Desktop, pulsa **Commit to main** y después **P
 
 La base de datos aplica las reglas importantes una sola vez para web y móvil. Por eso una función nueva suele hacerse en este orden: base de datos, `api.ts` y `Repository.kt`, y por último las pantallas.
 
-**No vuelvas a ejecutar `schema.sql` entero en un proyecto que ya tiene datos.** Para cada cambio, crea un archivo nuevo (por ejemplo, `supabase/003_etiquetas.sql`) con solo lo que añades y ejecútalo en SQL Editor.
+**No vuelvas a ejecutar `schema.sql` entero en un proyecto que ya tiene datos.** Para cada cambio, crea un archivo nuevo (por ejemplo, `supabase/004_etiquetas.sql`) con solo lo que añades y ejecútalo en SQL Editor.
 
 ### Copias de seguridad
 

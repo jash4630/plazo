@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.plazo.R
+import app.plazo.i18n.tr
 
 @Composable
 fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
@@ -52,20 +53,21 @@ fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         ) {
             BrandCard()
-            Text(if (create) "Crea tu cuenta" else "Entra en tus tareas", style = MaterialTheme.typography.headlineMedium)
+            Text(if (create) tr("Crea tu cuenta") else tr("Entra en tus tareas"), style = MaterialTheme.typography.headlineMedium)
             if (create) OutlinedTextField(
-                name, { name = it.take(80) }, Modifier.fillMaxWidth(), label = { Text("Nombre") }, singleLine = true,
+                name, { name = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(tr("Nombre")) }, singleLine = true,
             )
             OutlinedTextField(
-                email, { email = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Correo electrónico") }, singleLine = true,
+                email, { email = it.trim() }, Modifier.fillMaxWidth(), label = { Text(tr("Correo electrónico")) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             )
-            PasswordField(password, "Contraseña", if (create) "Mínimo 10 caracteres." else null) { password = it }
+            PasswordField(password, tr("Contraseña"), if (create) tr("Mínimo 10 caracteres.") else null) { password = it }
             Button(
                 onClick = { vm.act { if (create) signUp(email, password, name.trim()) else signIn(email, password) } },
                 enabled = ready && !busy, modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (busy) "Un momento…" else if (create) "Crear cuenta" else "Entrar") }
-            TextButton(onClick = { create = !create }) { Text(if (create) "Ya tengo cuenta" else "Crear una cuenta nueva") }
+            ) { Text(if (busy) tr("Un momento…") else if (create) tr("Crear cuenta") else tr("Entrar")) }
+            TextButton(onClick = { create = !create }) { Text(if (create) tr("Ya tengo cuenta") else tr("Crear una cuenta nueva")) }
+            LanguagePicker()
         }
     }
 }
@@ -82,7 +84,7 @@ private fun BrandCard() {
             Text("Jash", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("Flow", color = Color(0xFFA5B4FC), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         }
-        Text("Organiza. Prioriza. Avanza.", color = Color(0xFFC7D2FE), style = MaterialTheme.typography.bodyLarge)
-        Text("Personal Task Manager", color = Color(0xFFCBD2E0), style = MaterialTheme.typography.bodyMedium)
+        Text(tr("Organiza. Prioriza. Avanza."), color = Color(0xFFC7D2FE), style = MaterialTheme.typography.bodyLarge)
+        Text(tr("Personal Task Manager"), color = Color(0xFFCBD2E0), style = MaterialTheme.typography.bodyMedium)
     }
 }

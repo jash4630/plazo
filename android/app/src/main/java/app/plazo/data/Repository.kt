@@ -3,6 +3,7 @@ package app.plazo.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import app.plazo.i18n.tr
 import app.plazo.reminders.Notifier
 import app.plazo.reminders.Push
 import app.plazo.reminders.ReminderEngine
@@ -155,8 +156,8 @@ class Repository(private val context: Context) {
                 }
                 out.toByteArray()
             }
-        } ?: throw ApiException("No se ha podido leer el archivo.", 0)
-        if (bytes.size > MAX_FILE) throw ApiException("El archivo supera el máximo de 10 MB.", 0)
+        } ?: throw ApiException(tr("No se ha podido leer el archivo."), 0)
+        if (bytes.size > MAX_FILE) throw ApiException(tr("El archivo supera el máximo de 10 MB."), 0)
         val mime = resolver.getType(uri) ?: "application/octet-stream"
         val extension = Regex("\\.[A-Za-z0-9]{1,10}$").find(name)?.value.orEmpty()
         val path = "$taskId/${UUID.randomUUID()}$extension"
@@ -183,7 +184,7 @@ class Repository(private val context: Context) {
         }
     }
 
-    private fun requireUser() = userId ?: throw ApiException("Vuelve a iniciar sesión.", 401)
+    private fun requireUser() = userId ?: throw ApiException(tr("Vuelve a iniciar sesión."), 401)
 
     private companion object { const val MAX_FILE = 10 * 1024 * 1024 }
 }

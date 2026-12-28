@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.plazo.data.Snapshot
 import app.plazo.data.Task
+import app.plazo.i18n.I18n
+import app.plazo.i18n.tr
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -58,26 +60,26 @@ fun CalendarScreen(vm: AppViewModel, data: Snapshot, me: String, canCreate: Bool
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    month.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy", SPANISH)).replaceFirstChar { it.titlecase(SPANISH) },
+                    month.atDay(1).format(DateTimeFormatter.ofPattern("LLLL yyyy", I18n.locale)).replaceFirstChar { it.titlecase(I18n.locale) },
                     Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 )
                 IconButton(onClick = { monthText = month.minusMonths(1).toString() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Mes anterior")
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = tr("Mes anterior"))
                 }
-                TextButton(onClick = { monthText = YearMonth.now().toString(); selectedText = LocalDate.now().toString() }) { Text("Hoy") }
+                TextButton(onClick = { monthText = YearMonth.now().toString(); selectedText = LocalDate.now().toString() }) { Text(tr("Hoy")) }
                 IconButton(onClick = { monthText = month.plusMonths(1).toString() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Mes siguiente")
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("Mes siguiente"))
                 }
             }
         }
         item { MonthGrid(month, selected, byDay) { selectedText = it.toString() } }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle(formatDate(selected).replaceFirstChar { it.titlecase(SPANISH) }, Modifier.weight(1f))
-                if (canCreate) TextButton(onClick = { vm.edit(Editing(date = selectedText)) }) { Text("Añadir en este día") }
+                SectionTitle(formatDate(selected).replaceFirstChar { it.titlecase(I18n.locale) }, Modifier.weight(1f))
+                if (canCreate) TextButton(onClick = { vm.edit(Editing(date = selectedText)) }) { Text(tr("Añadir en este día")) }
             }
         }
-        if (ofDay.isEmpty()) item { Hint("No vence ninguna tarea este día.") }
+        if (ofDay.isEmpty()) item { Hint(tr("No vence ninguna tarea este día.")) }
         taskItems(ofDay, vm, data, me)
     }
 }
@@ -90,7 +92,7 @@ private fun MonthGrid(month: YearMonth, selected: LocalDate, byDay: Map<String?,
     val urgency = LocalUrgency.current
     Column {
         Row {
-            listOf("L", "M", "X", "J", "V", "S", "D").forEach {
+            tr("L M X J V S D").split(" ").forEach {
                 Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
         }
@@ -108,7 +110,7 @@ private fun MonthGrid(month: YearMonth, selected: LocalDate, byDay: Map<String?,
                             Modifier.weight(1f).height(52.dp).padding(2.dp).clip(MaterialTheme.shapes.small)
                                 .background(if (chosen) colors.primary else Color.Transparent)
                                 .clickable { onSelect(date) }
-                                .semantics { contentDescription = "${formatDate(date)}, ${tasks.size} tareas" },
+                                .semantics { contentDescription = tr("{0}, {1} tareas", formatDate(date), tasks.size) },
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                         ) {
                             val today = date == LocalDate.now()

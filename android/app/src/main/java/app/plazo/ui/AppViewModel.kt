@@ -8,6 +8,7 @@ import app.plazo.PlazoApp
 import app.plazo.data.ApiException
 import app.plazo.data.Repository
 import app.plazo.data.Task
+import app.plazo.i18n.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +55,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            message.value = UNEXPECTED
+            message.value = tr("Ha ocurrido un error inesperado. Vuelve a intentarlo.")
         }
     }
 
@@ -93,12 +94,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                message.value = UNEXPECTED
+                message.value = tr("Ha ocurrido un error inesperado. Vuelve a intentarlo.")
             } finally {
                 busy.value = false
             }
         }
     }
-
-    private companion object { const val UNEXPECTED = "Ha ocurrido un error inesperado. Vuelve a intentarlo." }
 }

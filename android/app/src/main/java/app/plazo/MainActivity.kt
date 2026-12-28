@@ -1,5 +1,6 @@
 package app.plazo
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,12 +9,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.plazo.i18n.I18n
 import app.plazo.ui.AppViewModel
 import app.plazo.ui.PlazoTheme
 import app.plazo.ui.Root
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(I18n.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

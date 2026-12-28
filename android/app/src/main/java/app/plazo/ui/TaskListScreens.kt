@@ -28,6 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.plazo.data.Snapshot
 import app.plazo.data.Task
 import app.plazo.data.localTime
+import app.plazo.i18n.I18n
+import app.plazo.i18n.tr
 import java.text.Normalizer
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -56,21 +58,21 @@ private fun FilteredList(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item { Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold) }
-        if (offline) item { Hint("Sin conexión: ves la última copia guardada.") }
+        if (offline) item { Hint(tr("Sin conexión: ves la última copia guardada.")) }
         item { header() }
         item {
             OutlinedTextField(
-                text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text("Buscar tareas") }, singleLine = true,
+                text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(tr("Buscar tareas")) }, singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) }, shape = MaterialTheme.shapes.small,
             )
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Picker(priority, mapOf(0 to "Prioridad") + PRIORITIES, Modifier.weight(1f)) { priority = it }
-                Picker(category, mapOf("" to "Categoría") + categories.associateWith { it }, Modifier.weight(1f)) { category = it }
+                Picker(priority, mapOf(0 to tr("Prioridad")) + PRIORITIES, Modifier.weight(1f)) { priority = it }
+                Picker(category, mapOf("" to tr("Categoría")) + categories.associateWith { it }, Modifier.weight(1f)) { category = it }
             }
         }
-        if (shown.isEmpty()) item { Hint(if (base.isEmpty()) empty else "Ninguna tarea coincide con la búsqueda.") }
+        if (shown.isEmpty()) item { Hint(if (base.isEmpty()) empty else tr("Ninguna tarea coincide con la búsqueda.")) }
         groups.forEach { (label, tasks) ->
             item(key = "g-$label") { SectionTitle("$label (${tasks.size})") }
             taskItems(tasks, vm, data, me)
@@ -81,12 +83,12 @@ private fun FilteredList(
 fun LazyListScope.taskItems(tasks: List<Task>, vm: AppViewModel, data: Snapshot, me: String) {
     items(tasks, key = { it.id }) { task ->
         val detail = when {
-            task.ownerId != me -> "para ${data.person(task.ownerId)}"
-            task.createdBy != me -> "de ${data.person(task.createdBy)}"
+            task.ownerId != me -> tr("Para {0}", data.person(task.ownerId))
+            task.createdBy != me -> tr("De {0}", data.person(task.createdBy))
             else -> null
         }
         val toggle: (() -> Unit)? = if (task.ownerId == me && task.accepted) {
-            { vm.act(if (task.done) "Tarea reabierta" else "Tarea completada") { setDone(task.id, !task.done) } }
+            { vm.act(if (task.done) tr("Tarea reabierta") else tr("Tarea completada")) { setDone(task.id, !task.done) } }
         } else null
         TaskCard(task, detail, toggle) { vm.openTask(task.id) }
     }
@@ -99,46 +101,46 @@ fun TasksScreen(vm: AppViewModel, data: Snapshot, me: String) {
     else data.tasks.filter { it.ownerId == me && it.accepted && !it.done }
         .sortedWith(compareBy<Task> { it.dueDate ?: "9999" }.thenByDescending { it.priority }.thenBy { it.time ?: LocalTime.MAX })
     FilteredList(
-        vm, data, me, title = "Mis tareas",
-        empty = if (sent) "No has asignado tareas a nadie." else "No tienes tareas pendientes. Crea una con «Nueva tarea».",
+        vm, data, me, title = tr("Mis tareas"),
+        empty = if (sent) tr("No has asignado tareas a nadie.") else tr("No tienes tareas pendientes. Crea una con «Nueva tarea»."),
         base = base,
         header = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = !sent, onClick = { sent = false }, label = { Text("Para mí") })
-                FilterChip(selected = sent, onClick = { sent = true }, label = { Text("Asignadas por mí") })
+                FilterChip(selected = !sent, onClick = { sent = false }, label = { Text(tr("Para mí")) })
+                FilterChip(selected = sent, onClick = { sent = true }, label = { Text(tr("Asignadas por mí")) })
             }
         },
         group = { task ->
             val days = task.daysLeft()
             when {
-                sent && task.done -> "Completadas"
-                sent && task.pending -> "Esperando respuesta"
-                sent && task.accepted -> "Aceptadas"
-                sent -> "Rechazadas"
-                days == null -> "Sin fecha"
-                task.overdue() -> "Vencidas"
-                days == 0 -> "Hoy"
-                days <= 7 -> "Próximos 7 días"
-                else -> "Más adelante"
+                sent && task.done -> tr("Completadas")
+                sent && task.pending -> tr("Esperando respuesta")
+                sent && task.accepted -> tr("Aceptadas")
+                sent -> tr("Rechazadas")
+                days == null -> tr("Sin fecha")
+                task.overdue() -> tr("Vencidas")
+                days == 0 -> tr("Hoy")
+                days <= 7 -> tr("Próximos 7 días")
+                else -> tr("Más adelante")
             }
         },
-        order = if (sent) listOf("Esperando respuesta", "Aceptadas", "Rechazadas", "Completadas")
-        else listOf("Vencidas", "Hoy", "Próximos 7 días", "Más adelante", "Sin fecha"),
+        order = if (sent) listOf(tr("Esperando respuesta"), tr("Aceptadas"), tr("Rechazadas"), tr("Completadas"))
+        else listOf(tr("Vencidas"), tr("Hoy"), tr("Próximos 7 días"), tr("Más adelante"), tr("Sin fecha")),
     )
 }
 
 @Composable
 fun RequestsScreen(vm: AppViewModel, data: Snapshot, me: String) = FilteredList(
-    vm, data, me, title = "Solicitudes", empty = "No tienes solicitudes por responder.",
-    base = data.tasks.filter { it.ownerId == me && it.pending }, group = { "Por responder" },
+    vm, data, me, title = tr("Solicitudes"), empty = tr("No tienes solicitudes por responder."),
+    base = data.tasks.filter { it.ownerId == me && it.pending }, group = { tr("Por responder") },
 )
 
 @Composable
 fun HistoryScreen(vm: AppViewModel, data: Snapshot, me: String) = FilteredList(
-    vm, data, me, title = "Historial", empty = "Las tareas que completes aparecerán aquí.",
+    vm, data, me, title = tr("Historial"), empty = tr("Las tareas que completes aparecerán aquí."),
     base = data.tasks.filter { it.ownerId == me && it.done },
     group = { task ->
-        task.completedAt?.let { localTime(it).format(DateTimeFormatter.ofPattern("MMMM 'de' yyyy", SPANISH)) }.orEmpty()
-            .replaceFirstChar { it.titlecase(SPANISH) }
+        task.completedAt?.let { localTime(it).format(DateTimeFormatter.ofPattern("LLLL yyyy", I18n.locale)) }.orEmpty()
+            .replaceFirstChar { it.titlecase(I18n.locale) }
     },
 )

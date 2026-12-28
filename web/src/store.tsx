@@ -1,3 +1,4 @@
+import { tr } from './lib/i18n'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as api from './lib/api'
 import type { Profile } from './lib/types'
@@ -60,7 +61,7 @@ export function StoreProvider({ userId, children }: { userId: string; children: 
 
   return <>
     {value ? <Context.Provider value={value}>{children}</Context.Provider>
-      : <div className="center">{toast ? <button className="btn" onClick={load}>Reintentar</button> : <p className="muted">Sincronizando…</p>}</div>}
+      : <div className="center">{toast ? <button className="btn" onClick={load}>{tr('Reintentar')}</button> : <p className="muted">{tr('Sincronizando…')}</p>}</div>}
     {toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'}>{toast.text}</div>}
   </>
 }

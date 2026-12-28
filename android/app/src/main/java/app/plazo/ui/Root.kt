@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import app.plazo.data.Snapshot
+import app.plazo.i18n.tr
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -98,8 +99,8 @@ fun Root(vm: AppViewModel) {
 
     val me = data.profiles.find { it.id == user }
     when {
-        me == null -> Waiting("Sincronizando…", "Si tarda, comprueba la conexión a internet.", vm)
-        !me.active -> Waiting("Tu cuenta espera aprobación", "Un administrador tiene que darte acceso.", vm)
+        me == null -> Waiting(tr("Sincronizando…"), tr("Si tarda, comprueba la conexión a internet."), vm)
+        !me.active -> Waiting(tr("Tu cuenta espera aprobación"), tr("Un administrador tiene que darte acceso."), vm)
         else -> Home(vm, data, user, me.role, snackbar)
     }
 }
@@ -135,7 +136,7 @@ private fun Home(vm: AppViewModel, data: Snapshot, me: String, role: String, sna
             if (role != "guest" && tab < 2) ExtendedFloatingActionButton(
                 onClick = { vm.edit(Editing()) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Nueva tarea") },
+                text = { Text(tr("Nueva tarea")) },
                 containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         },
@@ -151,7 +152,7 @@ private fun Home(vm: AppViewModel, data: Snapshot, me: String, role: String, sna
                                 Icon(item.icon, contentDescription = null)
                             }
                         },
-                        label = { Text(item.label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(tr(item.label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
                     )
                 }
             }
@@ -181,8 +182,8 @@ private fun Waiting(title: String, text: String, vm: AppViewModel) {
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge)
             Hint(text)
-            Button(onClick = { vm.act { } }) { Text("Comprobar ahora") }
-            OutlinedButton(onClick = vm::signOut) { Text("Cerrar sesión") }
+            Button(onClick = { vm.act { } }) { Text(tr("Comprobar ahora")) }
+            OutlinedButton(onClick = vm::signOut) { Text(tr("Cerrar sesión")) }
         }
     }
 }

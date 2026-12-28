@@ -50,6 +50,7 @@ import app.plazo.data.Attachment
 import app.plazo.data.Comment
 import app.plazo.data.Snapshot
 import app.plazo.data.Task
+import app.plazo.i18n.tr
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -71,7 +72,7 @@ fun TaskDetailScreen(vm: AppViewModel, data: Snapshot, me: String, task: Task, s
         }
     }
     val chooser = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) vm.act("Archivo adjuntado") { attach(task.id, uri) }
+        if (uri != null) vm.act(tr("Archivo adjuntado")) { attach(task.id, uri) }
     }
     val mine = task.ownerId == me
     val answer = mine && task.pending
@@ -83,11 +84,11 @@ fun TaskDetailScreen(vm: AppViewModel, data: Snapshot, me: String, task: Task, s
             TopAppBar(
                 title = { },
                 navigationIcon = {
-                    IconButton(onClick = { vm.openTask(null) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver") }
+                    IconButton(onClick = { vm.openTask(null) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Volver")) }
                 },
                 actions = {
                     if (!answer && (mine || !task.accepted)) IconButton(onClick = { dialog = "delete" }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Eliminar tarea")
+                        Icon(Icons.Filled.Delete, contentDescription = tr("Eliminar tarea"))
                     }
                 },
             )
@@ -99,44 +100,44 @@ fun TaskDetailScreen(vm: AppViewModel, data: Snapshot, me: String, task: Task, s
         ) {
             Text(task.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             val status = when {
-                answer -> "${data.person(task.createdBy)} te propone esta tarea."
-                task.requestStatus == "rejected" -> "Solicitud rechazada" + if (task.responseNote.isBlank()) "." else ": ${task.responseNote}"
-                task.pending -> "Esperando la respuesta de ${data.person(task.ownerId)}."
+                answer -> tr("{0} te propone esta tarea.", data.person(task.createdBy))
+                task.requestStatus == "rejected" -> if (task.responseNote.isBlank()) tr("Solicitud rechazada.") else tr("Solicitud rechazada: {0}", task.responseNote)
+                task.pending -> tr("Esperando la respuesta de {0}.", data.person(task.ownerId))
                 else -> null
             }
             if (status != null) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(status, color = MaterialTheme.colorScheme.onSurface)
                     if (answer) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { vm.act("Solicitud aceptada") { accept(task.id) } }, enabled = !busy) { Text("Aceptar") }
-                        OutlinedButton(onClick = { vm.edit(Editing(task)) }) { Text("Modificar") }
-                        OutlinedButton(onClick = { dialog = "reject" }) { Text("Rechazar") }
+                        Button(onClick = { vm.act(tr("Solicitud aceptada")) { accept(task.id) } }, enabled = !busy) { Text(tr("Aceptar")) }
+                        OutlinedButton(onClick = { vm.edit(Editing(task)) }) { Text(tr("Modificar")) }
+                        OutlinedButton(onClick = { dialog = "reject" }) { Text(tr("Rechazar")) }
                     }
                 }
             }
 
-            Field("Vence", formatDue(task))
-            Field("Prioridad", PRIORITIES[task.priority].orEmpty())
-            if (task.category.isNotBlank()) Field("Categoría", task.category)
+            Field(tr("Vence"), formatDue(task))
+            Field(tr("Prioridad"), PRIORITIES[task.priority].orEmpty())
+            if (task.category.isNotBlank()) Field(tr("Categoría"), task.category)
             if (task.recurrence != "none") Field(
-                "Repetición",
-                recurrenceLabel(task) + task.recurrenceUntil?.let { " hasta el ${formatDate(LocalDate.parse(it))}" }.orEmpty(),
+                tr("Repetición"),
+                task.recurrenceUntil?.let { tr("{0} hasta el {1}", recurrenceLabel(task), formatDate(LocalDate.parse(it))) } ?: recurrenceLabel(task),
             )
             if (task.createdBy != task.ownerId) {
-                Field("Asignada por", data.person(task.createdBy))
-                Field("Responsable", data.person(task.ownerId))
+                Field(tr("Asignada por"), data.person(task.createdBy))
+                Field(tr("Responsable"), data.person(task.ownerId))
             }
-            task.completedAt?.let { Field("Completada", formatStamp(it)) }
+            task.completedAt?.let { Field(tr("Completada"), formatStamp(it)) }
             if (task.description.isNotBlank()) Text(task.description, Modifier.padding(top = 8.dp))
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (mine && task.accepted) Button(
-                    onClick = { vm.act(if (task.done) "Tarea reabierta" else "Tarea completada") { setDone(task.id, !task.done) } }, enabled = !busy,
-                ) { Text(if (task.done) "Reabrir" else "Completar") }
-                if (canEdit) OutlinedButton(onClick = { vm.edit(Editing(task)) }) { Text("Modificar") }
+                    onClick = { vm.act(if (task.done) tr("Tarea reabierta") else tr("Tarea completada")) { setDone(task.id, !task.done) } }, enabled = !busy,
+                ) { Text(if (task.done) tr("Reabrir") else tr("Completar")) }
+                if (canEdit) OutlinedButton(onClick = { vm.edit(Editing(task)) }) { Text(tr("Modificar")) }
             }
 
-            SectionTitle("Archivos")
+            SectionTitle(tr("Archivos"))
             files.forEach { file ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(
@@ -145,14 +146,14 @@ fun TaskDetailScreen(vm: AppViewModel, data: Snapshot, me: String, task: Task, s
                         },
                         modifier = Modifier.weight(1f),
                     ) { Text(file.name, Modifier.fillMaxWidth()) }
-                    if (mine || file.uploaderId == me) IconButton(onClick = { vm.act("Archivo quitado") { deleteAttachment(file) } }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Quitar ${file.name}")
+                    if (mine || file.uploaderId == me) IconButton(onClick = { vm.act(tr("Archivo quitado")) { deleteAttachment(file) } }) {
+                        Icon(Icons.Filled.Delete, contentDescription = tr("Quitar {0}", file.name))
                     }
                 }
             }
-            OutlinedButton(onClick = { chooser.launch("*/*") }, enabled = !busy) { Text(if (busy) "Un momento…" else "Adjuntar archivo") }
+            OutlinedButton(onClick = { chooser.launch("*/*") }, enabled = !busy) { Text(if (busy) tr("Un momento…") else tr("Adjuntar archivo")) }
 
-            SectionTitle("Comentarios")
+            SectionTitle(tr("Comentarios"))
             comments.forEach { comment ->
                 Column(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -160,38 +161,38 @@ fun TaskDetailScreen(vm: AppViewModel, data: Snapshot, me: String, task: Task, s
                             "${data.person(comment.authorId)}, ${formatStamp(comment.createdAt)}", Modifier.weight(1f),
                             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (comment.authorId == me) TextButton(onClick = { vm.act { deleteComment(comment.id) } }) { Text("Borrar") }
+                        if (comment.authorId == me) TextButton(onClick = { vm.act { deleteComment(comment.id) } }) { Text(tr("Borrar")) }
                     }
                     Text(comment.body)
                 }
             }
-            OutlinedTextField(newComment, { newComment = it.take(4000) }, Modifier.fillMaxWidth(), placeholder = { Text("Escribe un comentario") })
+            OutlinedTextField(newComment, { newComment = it.take(4000) }, Modifier.fillMaxWidth(), placeholder = { Text(tr("Escribe un comentario")) })
             OutlinedButton(
                 onClick = { vm.act(onDone = { newComment = "" }) { addComment(task.id, newComment) } },
                 enabled = newComment.isNotBlank() && !busy,
-            ) { Text("Comentar") }
+            ) { Text(tr("Comentar")) }
         }
     }
 
     if (dialog == "delete") AlertDialog(
         onDismissRequest = { dialog = null },
-        title = { Text("¿Eliminar esta tarea?") },
-        text = { Text("También se borrarán sus comentarios y archivos. No se puede deshacer.") },
+        title = { Text(tr("¿Eliminar esta tarea?")) },
+        text = { Text(tr("También se borrarán sus comentarios y archivos. No se puede deshacer.")) },
         confirmButton = {
-            TextButton(onClick = { dialog = null; vm.act("Tarea eliminada", onDone = { vm.openTask(null) }) { deleteTask(task.id) } }) { Text("Eliminar") }
+            TextButton(onClick = { dialog = null; vm.act(tr("Tarea eliminada"), onDone = { vm.openTask(null) }) { deleteTask(task.id) } }) { Text(tr("Eliminar")) }
         },
-        dismissButton = { TextButton(onClick = { dialog = null }) { Text("Conservar") } },
+        dismissButton = { TextButton(onClick = { dialog = null }) { Text(tr("Conservar")) } },
     )
     if (dialog == "reject") {
         var note by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Rechazar solicitud") },
-            text = { OutlinedTextField(note, { note = it.take(1000) }, label = { Text("Motivo (opcional)") }) },
+            title = { Text(tr("Rechazar solicitud")) },
+            text = { OutlinedTextField(note, { note = it.take(1000) }, label = { Text(tr("Motivo (opcional)")) }) },
             confirmButton = {
-                TextButton(onClick = { dialog = null; vm.act("Solicitud rechazada", onDone = { vm.openTask(null) }) { reject(task.id, note) } }) { Text("Rechazar") }
+                TextButton(onClick = { dialog = null; vm.act(tr("Solicitud rechazada"), onDone = { vm.openTask(null) }) { reject(task.id, note) } }) { Text(tr("Rechazar")) }
             },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Volver") } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text(tr("Volver")) } },
         )
     }
 }

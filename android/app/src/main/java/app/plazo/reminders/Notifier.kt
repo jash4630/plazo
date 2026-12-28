@@ -11,6 +11,8 @@ import androidx.core.app.NotificationManagerCompat
 import app.plazo.MainActivity
 import app.plazo.R
 import app.plazo.data.Notice
+import app.plazo.i18n.tr
+import app.plazo.ui.noticeText
 import java.time.OffsetDateTime
 
 /** Todo lo que aparece en la barra de notificaciones sale de aquí. */
@@ -21,25 +23,25 @@ object Notifier {
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(DUE, "Vencimientos", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Avisos a 7, 3 y 1 día del vencimiento"
+            NotificationChannel(DUE, tr("Vencimientos"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Avisos a 7, 3 y 1 día del vencimiento")
             }
         )
         manager.createNotificationChannel(
-            NotificationChannel(PEOPLE, "Solicitudes y respuestas", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Tareas propuestas, respuestas y comentarios"
+            NotificationChannel(PEOPLE, tr("Solicitudes y respuestas"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Tareas propuestas, respuestas y comentarios")
             }
         )
     }
 
     fun showReminder(context: Context, reminder: Reminder): Boolean {
         val whenText = when (reminder.daysLeft) {
-            0 -> "Vence hoy"
-            1 -> "Falta 1 día para el vencimiento"
-            else -> "Faltan ${reminder.daysLeft} días para el vencimiento"
+            0 -> tr("Vence hoy")
+            1 -> tr("Falta 1 día para el vencimiento")
+            else -> tr("Faltan {0} días para el vencimiento", reminder.daysLeft)
         }
-        val time = reminder.task.dueTime?.let { " (a las ${it.take(5)})" }.orEmpty()
-        return show(context, DUE, "due-${reminder.task.id}", reminder.task.title, whenText + time, reminder.task.id)
+        val text = reminder.task.dueTime?.let { tr("{0} (a las {1})", whenText, it.take(5)) } ?: whenText
+        return show(context, DUE, "due-${reminder.task.id}", reminder.task.title, text, reminder.task.id)
     }
 
     /** Muestra los avisos sin leer que aún no se habían mostrado en este teléfono. */
@@ -50,16 +52,16 @@ object Notifier {
         val fresh = notices.filter { it.readAt == null && instant(it) > last }.sortedBy(::instant)
         for (notice in fresh) {
             val title = when (notice.type) {
-                "task_request" -> "Nueva solicitud de tarea"
-                "task_accepted" -> "Solicitud aceptada"
-                "task_rejected" -> "Solicitud rechazada"
-                "task_done" -> "Tarea completada"
-                "task_modified" -> "Tarea modificada"
-                "comment" -> "Nuevo comentario"
-                "user_pending" -> "Usuario por aprobar"
+                "task_request" -> tr("Nueva solicitud de tarea")
+                "task_accepted" -> tr("Solicitud aceptada")
+                "task_rejected" -> tr("Solicitud rechazada")
+                "task_done" -> tr("Tarea completada")
+                "task_modified" -> tr("Tarea modificada")
+                "comment" -> tr("Nuevo comentario")
+                "user_pending" -> tr("Usuario por aprobar")
                 else -> "JashFlow"
             }
-            if (!show(context, PEOPLE, notice.id, title, notice.message, notice.taskId)) return
+            if (!show(context, PEOPLE, notice.id, title, noticeText(notice), notice.taskId)) return
             prefs.edit().putLong("last", instant(notice)).apply()
         }
     }

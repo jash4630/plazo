@@ -1,6 +1,7 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { auth, markRead } from '../lib/api'
-import { formatStamp } from '../lib/dates'
+import { formatStamp, noticeText } from '../lib/dates'
 import type { Task } from '../lib/types'
 import { useStore } from '../store'
 import { Brand } from './Login'
@@ -13,8 +14,8 @@ import { TaskList } from './TaskList'
 
 // Para añadir una sección: una entrada aquí y su componente en <Shell>.
 const VIEWS = [
-  ['tasks', 'Mis tareas', 'tasks'], ['calendar', 'Calendario', 'calendar'], ['requests', 'Solicitudes', 'inbox'],
-  ['sent', 'Asignadas por mí', 'sent'], ['history', 'Historial', 'history'], ['people', 'Personas', 'people'],
+  ['tasks', tr('Mis tareas'), 'tasks'], ['calendar', tr('Calendario'), 'calendar'], ['requests', tr('Solicitudes'), 'inbox'],
+  ['sent', tr('Asignadas por mí'), 'sent'], ['history', tr('Historial'), 'history'], ['people', tr('Personas'), 'people'],
 ] as const satisfies readonly (readonly [string, string, IconName])[]
 export type View = typeof VIEWS[number][0]
 const currentView = (): View => VIEWS.find(v => v[0] === location.hash.slice(1))?.[0] ?? 'tasks'
@@ -32,9 +33,9 @@ export function Shell() {
   }, [])
 
   if (!me.active) return <main className="center"><Brand />
-    <h1>Tu cuenta espera aprobación</h1>
-    <p className="muted">Un administrador tiene que darte acceso. Esta página se actualizará sola.</p>
-    <button className="btn" onClick={auth.signOut}>Cerrar sesión</button></main>
+    <h1>{tr('Tu cuenta espera aprobación')}</h1>
+    <p className="muted">{tr('Un administrador tiene que darte acceso. Esta página se actualizará sola.')}</p>
+    <button className="btn" onClick={auth.signOut}>{tr('Cerrar sesión')}</button></main>
 
   const badges: Partial<Record<View, number>> = {
     requests: tasks.filter(t => t.owner_id === me.id && t.request_status === 'pending').length,
@@ -44,7 +45,7 @@ export function Shell() {
   const canCreate = me.role !== 'guest'
 
   return <div className={'shell' + (open ? ' with-detail' : '')}>
-    <nav className="nav" aria-label="Secciones">
+    <nav className="nav" aria-label={tr('Secciones')}>
       <Brand />
       {VIEWS.map(([id, label, icon]) =>
         <a key={id} aria-label={label} href={'#' + id} aria-current={view === id ? 'page' : undefined}>
@@ -54,7 +55,7 @@ export function Shell() {
       <header className="top">
         <h1>{VIEWS.find(v => v[0] === view)![1]}</h1>
         <Notices unread={notices.filter(n => !n.read_at).length} onOpen={setOpenId} />
-        {canCreate && <button className="btn primary" onClick={() => setEditing({})}><Icon name="plus" />Nueva tarea</button>}
+        {canCreate && <button className="btn primary" onClick={() => setEditing({})}><Icon name="plus" />{tr('Nueva tarea')}</button>}
       </header>
       {view === 'people' ? <People />
         : view === 'calendar' ? <Calendar onOpen={setOpenId} onNew={canCreate ? date => setEditing({ date }) : undefined} />
@@ -77,13 +78,13 @@ function Notices({ unread, onOpen }: { unread: number; onOpen: (id: string) => v
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', key) }
   }, [show])
   return <div className="notices" ref={box}>
-    <button className="icon-btn" aria-expanded={show} aria-label={`Avisos, ${unread} sin leer`}
+    <button className="icon-btn" aria-expanded={show} aria-label={tr('Avisos, {0} sin leer', unread)}
       onClick={() => { setShow(!show); if (!show && unread) act(markRead) }}>
       <Icon name="bell" />{unread > 0 && <em>{unread}</em>}</button>
     {show && <div className="popover">
-      {notices.length === 0 && <p className="muted">Aquí verás solicitudes, respuestas y comentarios.</p>}
+      {notices.length === 0 && <p className="muted">{tr('Aquí verás solicitudes, respuestas y comentarios.')}</p>}
       {notices.map(n => <button key={n.id} disabled={!tasks.some(t => t.id === n.task_id)}
-        onClick={() => { onOpen(n.task_id!); setShow(false) }}>{n.message}<small>{formatStamp(n.created_at)}</small></button>)}
+        onClick={() => { onOpen(n.task_id!); setShow(false) }}>{noticeText(n)}<small>{formatStamp(n.created_at)}</small></button>)}
     </div>}
   </div>
 }

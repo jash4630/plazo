@@ -1,3 +1,4 @@
+import { tr, locale } from '../lib/i18n'
 import { useState } from 'react'
 import { formatDate, iso, isOverdue, today } from '../lib/dates'
 import { useStore } from '../store'
@@ -15,16 +16,16 @@ export function Calendar({ onOpen, onNew }: { onOpen: (id: string) => void; onNe
 
   return <div className="calendar">
     <div className="cal-head">
-      <h2>{month.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</h2>
-      <button className="icon-btn" aria-label="Mes anterior" onClick={() => move(-1)}><Icon name="left" /></button>
-      <button className="btn" onClick={() => { const n = new Date(); setMonth(new Date(n.getFullYear(), n.getMonth(), 1)) }}>Hoy</button>
-      <button className="icon-btn" aria-label="Mes siguiente" onClick={() => move(1)}><Icon name="right" /></button>
+      <h2>{month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</h2>
+      <button className="icon-btn" aria-label={tr('Mes anterior')} onClick={() => move(-1)}><Icon name="left" /></button>
+      <button className="btn" onClick={() => { const n = new Date(); setMonth(new Date(n.getFullYear(), n.getMonth(), 1)) }}>{tr('Hoy')}</button>
+      <button className="icon-btn" aria-label={tr('Mes siguiente')} onClick={() => move(1)}><Icon name="right" /></button>
     </div>
-    <div className="cal-grid cal-names" aria-hidden="true">{['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(d => <span key={d}>{d}</span>)}</div>
+    <div className="cal-grid cal-names" aria-hidden="true">{days.slice(0, 7).map(d => <span key={d.getDay()}>{d.toLocaleDateString(locale, { weekday: 'short' })}</span>)}</div>
     <div className="cal-grid">{days.map(d => {
       const key = iso(d), list = mine.filter(t => t.due_date === key)
       return <div key={key} className={'day' + (d.getMonth() !== month.getMonth() ? ' out' : '') + (key === today() ? ' today' : '')}>
-        {onNew ? <button className="num" aria-label={`Nueva tarea el ${formatDate(key)}`} onClick={() => onNew(key)}>{d.getDate()}</button>
+        {onNew ? <button className="num" aria-label={tr('Nueva tarea el {0}', formatDate(key))} onClick={() => onNew(key)}>{d.getDate()}</button>
           : <span className="num">{d.getDate()}</span>}
         {list.map(t => <button key={t.id} title={t.title} onClick={() => onOpen(t.id)}
           className={'chip p' + t.priority + (t.status === 'done' ? ' done' : isOverdue(t) ? ' late' : '')}>{t.title}</button>)}

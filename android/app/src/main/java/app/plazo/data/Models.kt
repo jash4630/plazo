@@ -1,16 +1,17 @@
 package app.plazo.data
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
+import app.plazo.i18n.tr
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 @Serializable
 data class Task(
@@ -68,8 +69,19 @@ data class Notice(
     val type: String,
     @SerialName("task_id") val taskId: String? = null,
     val message: String,
+    val data: NoticeData? = null,
     @SerialName("read_at") val readAt: String? = null,
     @SerialName("created_at") val createdAt: String,
+)
+
+/** Datos del aviso, para mostrarlo en el idioma de cada persona. */
+@Serializable
+data class NoticeData(
+    val actor: String = "",
+    val title: String = "",
+    val changed: Boolean = false,
+    val due: String? = null,
+    val note: String? = null,
 )
 
 @Serializable
@@ -108,7 +120,7 @@ data class Snapshot(
     val permissions: List<Permission> = emptyList(),
     val notices: List<Notice> = emptyList(),
 ) {
-    fun person(id: String?): String = profiles.find { it.id == id }?.name ?: "Usuario eliminado"
+    fun person(id: String?): String = profiles.find { it.id == id }?.name ?: tr("Usuario eliminado")
 }
 
 /** Campos del formulario de tarea. */

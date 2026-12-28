@@ -1,3 +1,4 @@
+import { tr, locale } from '../lib/i18n'
 import { useMemo, useState } from 'react'
 import * as api from '../lib/api'
 import { daysLeft, formatDate, formatDue, iso, isOverdue, recurrenceLabel } from '../lib/dates'
@@ -7,10 +8,10 @@ import { Icon } from './Icon'
 import type { View } from './Shell'
 
 const EMPTY: Partial<Record<View, string>> = {
-  tasks: 'No tienes tareas pendientes. Crea una con «Nueva tarea».',
-  requests: 'No tienes solicitudes por responder.',
-  sent: 'No has asignado tareas a nadie. Al crear una tarea puedes elegir a quién se la propones.',
-  history: 'Las tareas que completes aparecerán aquí.',
+  tasks: tr('No tienes tareas pendientes. Crea una con «Nueva tarea».'),
+  requests: tr('No tienes solicitudes por responder.'),
+  sent: tr('No has asignado tareas a nadie. Al crear una tarea puedes elegir a quién se la propones.'),
+  history: tr('Las tareas que completes aparecerán aquí.'),
 }
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -31,16 +32,16 @@ export function TaskList({ view, openId, onOpen }: { view: View; openId: string 
 
   return <>
     <div className="filters" role="search">
-      <label className="search"><Icon name="search" /><input type="search" placeholder="Buscar tareas" aria-label="Buscar tareas"
+      <label className="search"><Icon name="search" /><input type="search" placeholder={tr('Buscar tareas')} aria-label={tr('Buscar tareas')}
         value={text} onChange={e => setText(e.target.value)} /></label>
-      <select aria-label="Prioridad" value={priority} onChange={e => setPriority(e.target.value)}>
-        <option value="">Cualquier prioridad</option>
+      <select aria-label={tr('Prioridad')} value={priority} onChange={e => setPriority(e.target.value)}>
+        <option value="">{tr('Cualquier prioridad')}</option>
         {[4, 3, 2, 1].map(p => <option key={p} value={p}>{PRIORITY[p]}</option>)}</select>
-      <select aria-label="Categoría" value={category} onChange={e => setCategory(e.target.value)}>
-        <option value="">Todas las categorías</option>
+      <select aria-label={tr('Categoría')} value={category} onChange={e => setCategory(e.target.value)}>
+        <option value="">{tr('Todas las categorías')}</option>
         {categories.map(c => <option key={c}>{c}</option>)}</select>
     </div>
-    {shown.length === 0 && <p className="empty">{base.length ? 'Ninguna tarea coincide con la búsqueda.' : EMPTY[view]}</p>}
+    {shown.length === 0 && <p className="empty">{base.length ? tr('Ninguna tarea coincide con la búsqueda.') : EMPTY[view]}</p>}
     {group(shown, view).map(([label, list]) => <section key={label} className="group">
       <h2>{label}<span>{list.length}</span></h2>
       <ul>{list.map(t => <TaskRow key={t.id} task={t} view={view} selected={t.id === openId} onOpen={() => onOpen(t.id)} />)}</ul>
@@ -50,16 +51,16 @@ export function TaskList({ view, openId, onOpen }: { view: View; openId: string 
 
 function group(list: Task[], view: View): [string, Task[]][] {
   const groups = new Map<string, Task[]>()
-  const order = view === 'tasks' ? ['Vencidas', 'Hoy', 'Próximos 7 días', 'Más adelante', 'Sin fecha']
-    : view === 'sent' ? ['Esperando respuesta', 'Aceptadas', 'Rechazadas', 'Completadas'] : []
+  const order = view === 'tasks' ? [tr('Vencidas'), tr('Hoy'), tr('Próximos 7 días'), tr('Más adelante'), tr('Sin fecha')]
+    : view === 'sent' ? [tr('Esperando respuesta'), tr('Aceptadas'), tr('Rechazadas'), tr('Completadas')] : []
   order.forEach(o => groups.set(o, []))
   for (const t of list) {
-    let key = 'Por responder'
-    if (view === 'history') key = new Date(t.completed_at!).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
-    else if (view === 'sent') key = t.status === 'done' ? 'Completadas' : { pending: 'Esperando respuesta', accepted: 'Aceptadas', rejected: 'Rechazadas' }[t.request_status]
+    let key = tr('Por responder')
+    if (view === 'history') key = new Date(t.completed_at!).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
+    else if (view === 'sent') key = t.status === 'done' ? tr('Completadas') : { pending: tr('Esperando respuesta'), accepted: tr('Aceptadas'), rejected: tr('Rechazadas') }[t.request_status]
     else if (view === 'tasks') {
       const d = t.due_date ? daysLeft(t.due_date) : null
-      key = d === null ? 'Sin fecha' : isOverdue(t) ? 'Vencidas' : d === 0 ? 'Hoy' : d <= 7 ? 'Próximos 7 días' : 'Más adelante'
+      key = d === null ? tr('Sin fecha') : isOverdue(t) ? tr('Vencidas') : d === 0 ? tr('Hoy') : d <= 7 ? tr('Próximos 7 días') : tr('Más adelante')
     }
     groups.set(key, [...(groups.get(key) ?? []), t])
   }
@@ -71,18 +72,18 @@ function group(list: Task[], view: View): [string, Task[]][] {
 function TaskRow({ task: t, view, selected, onOpen }: { task: Task; view: View; selected: boolean; onOpen: () => void }) {
   const { me, act, person } = useStore()
   const mine = t.owner_id === me.id && t.request_status === 'accepted'
-  const other = t.owner_id !== me.id ? `Para ${personName(person(t.owner_id))}`
-    : t.created_by !== me.id ? `De ${personName(person(t.created_by))}` : ''
+  const other = t.owner_id !== me.id ? tr('Para {0}', personName(person(t.owner_id)))
+    : t.created_by !== me.id ? tr('De {0}', personName(person(t.created_by))) : ''
   const toggle = () => act(() => api.tasks.update(t.id, { status: t.status === 'done' ? 'open' : 'done' }),
-    t.status === 'done' ? 'Tarea reabierta' : 'Tarea completada')
+    t.status === 'done' ? tr('Tarea reabierta') : tr('Tarea completada'))
   return <li className={'row' + (selected ? ' selected' : '') + (t.status === 'done' ? ' done' : '')}>
     <Countdown task={t} />
     {mine && <button className="check" role="checkbox" aria-checked={t.status === 'done'}
-      aria-label={`Completar ${t.title}`} onClick={toggle}><Icon name="check" /></button>}
+      aria-label={tr('Completar {0}', t.title)} onClick={toggle}><Icon name="check" /></button>}
     <button className="row-body" onClick={onOpen}>
       <strong>{t.title}</strong>
       <span className="meta">
-        <span>{view === 'history' ? `Completada el ${formatDate(iso(new Date(t.completed_at!)))}` : formatDue(t)}</span>
+        <span>{view === 'history' ? tr('Completada el {0}', formatDate(iso(new Date(t.completed_at!)))) : formatDue(t)}</span>
         {t.priority >= 3 && <span className={'prio p' + t.priority}>{PRIORITY[t.priority]}</span>}
         {t.category && <span>{t.category}</span>}
         {t.recurrence !== 'none' && <span className="with-icon"><Icon name="repeat" />{recurrenceLabel(t)}</span>}
@@ -97,8 +98,8 @@ export function Countdown({ task: t }: { task: Task }) {
   if (t.status === 'done' || !t.due_date) return <span className="count none" aria-hidden="true">–</span>
   const d = daysLeft(t.due_date)
   const tone = isOverdue(t) ? 'late' : d <= 1 ? 'hot' : d <= 3 ? 'warm' : d <= 7 ? 'near' : ''
-  return <span className={'count ' + tone} title="Marcas de aviso: 7, 3 y 1 día">
-    <b>{Math.abs(d)}</b><small>{d < 0 ? (d === -1 ? 'día tarde' : 'días tarde') : d === 1 ? 'día' : 'días'}</small>
+  return <span className={'count ' + tone} title={tr('Marcas de aviso: 7, 3 y 1 día')}>
+    <b>{Math.abs(d)}</b><small>{d < 0 ? (d === -1 ? tr('día tarde') : tr('días tarde')) : d === 1 ? tr('día') : tr('días')}</small>
     <i aria-hidden="true">{[7, 3, 1].map(n => <u key={n} className={d <= n ? 'on' : ''} />)}</i>
   </span>
 }

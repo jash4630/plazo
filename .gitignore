@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.gradle/
+build/
+.idea/
+local.properties
+*.jks
+*.keystore
+.DS_Store
+
+# Cuentas de servicio de Firebase: dan acceso al proyecto, nunca se suben
+*firebase-adminsdk*.json
+*service-account*.json
+github-web*.json

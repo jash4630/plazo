@@ -1,0 +1,55 @@
+name: APK de Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Comprobar la configuración
+        run: |
+          if grep -qE 'TU-PROYECTO|PEGA_AQUI' android/supabase.properties; then
+            echo "::error::Rellena android/supabase.properties con los datos de tu proyecto (guía, fase 1)."; exit 1
+          fi
+          if grep -v '^#' android/supabase.properties | grep -qE 'sb_secret_|service_role'; then
+            echo "::error::Has puesto una clave secreta. Cámbiala por la publishable y revoca la secreta en Supabase."; exit 1
+          fi
+
+      - name: Preparar la firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/plazo.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/plazo.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sin firma propia: este APK sirve para probar, pero no podrá actualizarse (guía, fase 3)."
+          fi
+
+      - name: Probar y compilar
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew testReleaseUnitTest assembleRelease --no-daemon --stacktrace
+
+      - name: Publicar el APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk plazo.apk
+          gh release create "v1.0.${{ github.run_number }}" plazo.apk --target "$GITHUB_SHA" \
+            --title "Plazo 1.0.${{ github.run_number }}" --notes "Descarga plazo.apk desde el móvil y ábrelo para instalar."

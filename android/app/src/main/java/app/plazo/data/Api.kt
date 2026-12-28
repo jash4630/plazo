@@ -1,7 +1,15 @@
 package app.plazo.data
 
 import app.plazo.BuildConfig
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -17,8 +25,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
-import java.util.concurrent.TimeUnit
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 
 val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
@@ -31,6 +40,8 @@ class Api(private val sessions: SessionStore) {
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(90, TimeUnit.SECONDS)
         .build()
+    /** Para el tiempo real: detecta en 20 segundos si la red se ha caído. */
+    private val live = http.newBuilder().pingInterval(20, TimeUnit.SECONDS).build()
     private val refreshLock = Mutex()
 
     // ---- Sesión ----
@@ -89,6 +100,42 @@ class Api(private val sessions: SessionStore) {
         val signed = json.parseToJsonElement(text).jsonObject.getValue("signedURL").jsonPrimitive.content
         return "${BuildConfig.SUPABASE_URL}/storage/v1$signed"
     }
+
+    // ---- Tiempo real ----
+
+    /** Emite cada vez que cambia algo en el servidor. Termina con error si se corta la conexión. */
+    fun changes(): Flow<Unit> = callbackFlow {
+        var bearer = token()
+        val url = "${BuildConfig.SUPABASE_URL}${Realtime.PATH}?apikey=${BuildConfig.SUPABASE_KEY}&vsn=1.0.0"
+        val listener = object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) { webSocket.send(Realtime.join(bearer)) }
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                when (Realtime.read(text)) {
+                    Realtime.Event.READY, Realtime.Event.CHANGE -> trySend(Unit)
+                    Realtime.Event.ERROR -> this@callbackFlow.close(IOException("Suscripción rechazada"))
+                    Realtime.Event.OTHER -> Unit
+                }
+            }
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                this@callbackFlow.close(IOException("Conexión cerrada: $code"))
+            }
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { this@callbackFlow.close(t) }
+        }
+        val socket = live.newWebSocket(Request.Builder().url(url).build(), listener)
+        launch {
+            var ref = 2
+            while (true) {
+                delay(25_000)
+                val fresh = token() // la sesión caduca cada hora: se renueva sin cortar la conexión
+                if (fresh != bearer) {
+                    bearer = fresh
+                    socket.send(Realtime.renew(fresh, ref++))
+                }
+                socket.send(Realtime.heartbeat(ref++))
+            }
+        }
+        awaitClose { socket.cancel() }
+    }.conflate()
 
     // ---- Transporte ----
 

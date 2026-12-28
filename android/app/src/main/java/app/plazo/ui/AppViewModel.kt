@@ -9,6 +9,7 @@ import app.plazo.data.ApiException
 import app.plazo.data.Repository
 import app.plazo.data.Task
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -54,6 +55,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             throw e
         } catch (e: Exception) {
             message.value = UNEXPECTED
+        }
+    }
+
+    /** Mantiene la conexión en directo y la recupera si se corta. No termina nunca: se cancela al salir. */
+    suspend fun live() {
+        var wait = 2_000L
+        while (true) {
+            try {
+                repository.changes().collect {
+                    wait = 2_000
+                    delay(250) // agrupa los cambios que llegan juntos
+                    refresh()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Sin conexión en directo sigue funcionando la sincronización periódica.
+            }
+            delay(wait)
+            wait = (wait * 2).coerceAtMost(60_000)
         }
     }
 

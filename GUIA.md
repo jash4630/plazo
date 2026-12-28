@@ -91,7 +91,7 @@ La firma permite instalar versiones nuevas encima de la anterior.
 4. Entra con la misma cuenta que en la web y **permite las notificaciones**.
 5. En **Personas > Ajustes de batería**, busca JashFlow y elige *No optimizar* o *Sin restricciones*. En Xiaomi, Huawei, Oppo o Vivo, activa también el inicio automático.
 
-**Comprobación:** crea en el ordenador una tarea que venza mañana. Aparece en el móvil en menos de 30 segundos con la app abierta. Para probar el aviso, consulta la tabla siguiente.
+**Comprobación:** crea en el ordenador una tarea que venza mañana. Aparece en el móvil en uno o dos segundos con la app abierta. Para probar el aviso, consulta la tabla siguiente.
 
 ### Cómo funcionan los avisos
 

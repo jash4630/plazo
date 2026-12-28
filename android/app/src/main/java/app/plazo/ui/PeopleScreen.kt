@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.plazo.data.Profile
@@ -95,10 +93,7 @@ fun PeopleScreen(vm: AppViewModel, data: Snapshot, me: String, role: String) {
 
         SectionTitle("Tu cuenta")
         data.profiles.find { it.id == me }?.let { PersonName(it) }
-        OutlinedTextField(
-            password, { password = it }, Modifier.fillMaxWidth(), label = { Text("Nueva contraseña") }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(), supportingText = { Text("Mínimo 10 caracteres.") },
-        )
+        PasswordField(password, "Nueva contraseña", "Mínimo 10 caracteres.") { password = it }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = { vm.act("Contraseña cambiada", onDone = { password = "" }) { changePassword(password) } },

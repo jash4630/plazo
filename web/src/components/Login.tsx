@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { auth } from '../lib/api'
+import { PasswordInput } from './PasswordInput'
 
 export function Login() {
   const [create, setCreate] = useState(false)
@@ -28,8 +29,7 @@ export function Login() {
       <h1>{create ? 'Crea tu cuenta' : 'Entra en tus tareas'}</h1>
       {create && <label>Nombre<input name="name" required maxLength={80} autoComplete="name" /></label>}
       <label>Correo electrónico<input name="email" type="email" required autoComplete="email" /></label>
-      <label>Contraseña<input name="password" type="password" required minLength={create ? 10 : 1}
-        autoComplete={create ? 'new-password' : 'current-password'} />
+      <label>Contraseña<PasswordInput minLength={create ? 10 : 1} autoComplete={create ? 'new-password' : 'current-password'} />
         {create && <small>Mínimo 10 caracteres.</small>}</label>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="btn primary" disabled={busy}>{busy ? 'Un momento…' : create ? 'Crear cuenta' : 'Entrar'}</button>

@@ -3,6 +3,7 @@ import { auth, people } from '../lib/api'
 import { applyTheme, getTheme, type Theme } from '../lib/theme'
 import { ROLE, personName, type Role } from '../lib/types'
 import { useStore } from '../store'
+import { PasswordInput } from './PasswordInput'
 
 export function People() {
   const { me, profiles, permissions, act } = useStore()
@@ -40,7 +41,7 @@ export function People() {
       <div className="account">
         <label>Aspecto<select value={theme} onChange={e => { const t = e.target.value as Theme; setTheme(t); applyTheme(t) }}>
           <option value="auto">Como el sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
-        <form onSubmit={changePassword}><label>Nueva contraseña<input name="password" type="password" minLength={10} required autoComplete="new-password" /></label>
+        <form onSubmit={changePassword}><label>Nueva contraseña<PasswordInput minLength={10} autoComplete="new-password" /></label>
           <button className="btn">Cambiar contraseña</button></form>
         <button className="btn" onClick={auth.signOut}>Cerrar sesión</button>
       </div>

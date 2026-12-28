@@ -79,6 +79,9 @@ em { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--hot
 .search { position: relative; flex: 1; min-width: 0; }
 .search .icon { position: absolute; left: 12px; top: 11px; color: var(--muted); }
 .search input { padding-left: 40px; }
+.password { position: relative; display: block; }
+.password input { padding-right: 46px; } .password input::-ms-reveal { display: none; }
+.password .icon-btn { position: absolute; top: 0; right: 0; color: var(--muted); }
 .empty { padding: 28px 0; color: var(--muted); max-width: 52ch; }
 .group { margin-bottom: 26px; }
 .group h2 { display: flex; gap: 8px; margin-bottom: 8px; font-size: 15px; font-weight: 650; }

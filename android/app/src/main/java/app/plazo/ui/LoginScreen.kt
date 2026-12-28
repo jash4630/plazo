@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.plazo.R
@@ -61,12 +60,7 @@ fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
                 email, { email = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Correo electrónico") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             )
-            OutlinedTextField(
-                password, { password = it }, Modifier.fillMaxWidth(), label = { Text("Contraseña") }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                supportingText = if (create) { { Text("Mínimo 10 caracteres.") } } else null,
-            )
+            PasswordField(password, "Contraseña", if (create) "Mínimo 10 caracteres." else null) { password = it }
             Button(
                 onClick = { vm.act { if (create) signUp(email, password, name.trim()) else signIn(email, password) } },
                 enabled = ready && !busy, modifier = Modifier.fillMaxWidth(),

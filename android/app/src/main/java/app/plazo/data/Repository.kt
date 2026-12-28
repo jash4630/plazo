@@ -6,19 +6,20 @@ import android.provider.OpenableColumns
 import app.plazo.reminders.Notifier
 import app.plazo.reminders.Push
 import app.plazo.reminders.ReminderEngine
+import java.io.File
+import java.time.Instant
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
-import java.io.File
-import java.time.Instant
-import java.util.UUID
 
 /** Única fuente de datos de la app. Pantallas y tareas en segundo plano pasan por aquí. */
 class Repository(private val context: Context) {
@@ -59,6 +60,9 @@ class Repository(private val context: Context) {
     }
 
     // ---- Sincronización ----
+
+    /** Avisa en directo de cada cambio mientras se esté escuchando. */
+    fun changes(): Flow<Unit> = api.changes()
 
     suspend fun sync() = syncLock.withLock {
         val user = userId ?: return@withLock

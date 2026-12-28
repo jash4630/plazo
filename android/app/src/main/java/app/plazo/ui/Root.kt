@@ -82,10 +82,12 @@ fun Root(vm: AppViewModel) {
         return
     }
 
-    // Con la app abierta se sincroniza cada 30 segundos; cerrada, se encarga SyncWorker.
+    // Con la app abierta los cambios llegan en directo, con un repaso cada 30 segundos por si
+    // se corta la conexión. Con la app cerrada se encarga SyncWorker.
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(user) {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            launch { vm.live() }
             while (true) {
                 vm.refresh()
                 delay(30_000)

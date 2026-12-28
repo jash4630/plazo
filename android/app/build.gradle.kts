@@ -18,7 +18,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.plazo"
+        applicationId = "com.jashflow.app"
         minSdk = 26 // Android 8.0
         targetSdk = 35
         versionCode = System.getenv("VERSION_CODE")?.toInt() ?: 1

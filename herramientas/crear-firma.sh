@@ -6,7 +6,7 @@ mkdir -p "$HOME/firma-plazo" && cd "$HOME/firma-plazo"
 CLAVE=$(openssl rand -hex 24)
 export CLAVE
 keytool -genkeypair -keystore plazo.jks -storetype PKCS12 -alias plazo -keyalg RSA -keysize 4096 \
-  -validity 10950 -dname "CN=Plazo" -storepass:env CLAVE -keypass:env CLAVE
+  -validity 10950 -dname "CN=JashFlow" -storepass:env CLAVE -keypass:env CLAVE
 echo
 echo "=== Secreto KEYSTORE_PASSWORD ==="
 echo "$CLAVE"

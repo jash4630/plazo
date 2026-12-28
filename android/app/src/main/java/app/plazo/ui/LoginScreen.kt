@@ -1,11 +1,15 @@
 package app.plazo.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -25,11 +29,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.plazo.R
 
 @Composable
 fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
@@ -45,7 +52,7 @@ fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         ) {
-            Text("Plazo", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            BrandCard()
             Text(if (create) "Crea tu cuenta" else "Entra en tus tareas", style = MaterialTheme.typography.headlineMedium)
             if (create) OutlinedTextField(
                 name, { name = it.take(80) }, Modifier.fillMaxWidth(), label = { Text("Nombre") }, singleLine = true,
@@ -66,5 +73,22 @@ fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
             ) { Text(if (busy) "Un momento…" else if (create) "Crear cuenta" else "Entrar") }
             TextButton(onClick = { create = !create }) { Text(if (create) "Ya tengo cuenta" else "Crear una cuenta nueva") }
         }
+    }
+}
+
+/** Logotipo sobre azul noche, igual en modo claro y oscuro. */
+@Composable
+private fun BrandCard() {
+    Column(
+        Modifier.fillMaxWidth().background(Color(0xFF111827), MaterialTheme.shapes.large).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Image(painterResource(R.drawable.logo), contentDescription = null, modifier = Modifier.size(84.dp))
+        Row(Modifier.padding(top = 8.dp)) {
+            Text("Jash", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Flow", color = Color(0xFFA5B4FC), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        }
+        Text("Organiza. Prioriza. Avanza.", color = Color(0xFFC7D2FE), style = MaterialTheme.typography.bodyLarge)
+        Text("Personal Task Manager", color = Color(0xFFCBD2E0), style = MaterialTheme.typography.bodyMedium)
     }
 }

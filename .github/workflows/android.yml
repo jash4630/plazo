@@ -50,6 +50,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk plazo.apk
-          gh release create "v1.0.${{ github.run_number }}" plazo.apk --target "$GITHUB_SHA" \
-            --title "Plazo 1.0.${{ github.run_number }}" --notes "Descarga plazo.apk desde el móvil y ábrelo para instalar."
+          cp android/app/build/outputs/apk/release/app-release.apk jashflow.apk
+          gh release create "v1.0.${{ github.run_number }}" jashflow.apk --target "$GITHUB_SHA" \
+            --title "JashFlow 1.0.${{ github.run_number }}" --notes "Descarga jashflow.apk desde el móvil y ábrelo para instalar."

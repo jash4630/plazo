@@ -57,7 +57,7 @@ object Notifier {
                 "task_modified" -> "Tarea modificada"
                 "comment" -> "Nuevo comentario"
                 "user_pending" -> "Usuario por aprobar"
-                else -> "Plazo"
+                else -> "JashFlow"
             }
             if (!show(context, PEOPLE, notice.id, title, notice.message, notice.taskId)) return
             prefs.edit().putLong("last", instant(notice)).apply()
@@ -85,7 +85,7 @@ object Notifier {
         )
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(0xFF0F6B5C.toInt())
+            .setColor(0xFF635BEE.toInt())
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

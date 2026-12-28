@@ -1,20 +1,20 @@
 /* Colores: cambia aquí la identidad visual de toda la web. */
 :root {
   color-scheme: light;
-  --bg: #f3f6f5; --surface: #ffffff; --ink: #14211d; --muted: #586862; --line: #d9e1de;
-  --primary: #0f6b5c; --on-primary: #ffffff; --tint: #e0efeb;
+  --bg: #f5f6fb; --surface: #ffffff; --ink: #111827; --muted: #565f73; --line: #dcdfeb;
+  --primary: #5a51e6; --on-primary: #ffffff; --tint: #e9e8fd;
   --warm: #8f5600; --warm-bg: #fbeccf; --hot: #b3301f; --hot-bg: #fbe3df;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
   color-scheme: dark;
-  --bg: #0f1513; --surface: #18201d; --ink: #e8efec; --muted: #9baba5; --line: #2b3733;
-  --primary: #63c9b5; --on-primary: #06231d; --tint: #1d332e;
+  --bg: #111827; --surface: #1a2336; --ink: #eef0fb; --muted: #a0a9bf; --line: #2d3850;
+  --primary: #a5b4fc; --on-primary: #111827; --tint: #2a2f5a;
   --warm: #f0b95c; --warm-bg: #392b12; --hot: #ff9b8b; --hot-bg: #42201b;
 } }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #0f1513; --surface: #18201d; --ink: #e8efec; --muted: #9baba5; --line: #2b3733;
-  --primary: #63c9b5; --on-primary: #06231d; --tint: #1d332e;
+  --bg: #111827; --surface: #1a2336; --ink: #eef0fb; --muted: #a0a9bf; --line: #2d3850;
+  --primary: #a5b4fc; --on-primary: #111827; --tint: #2a2f5a;
   --warm: #f0b95c; --warm-bg: #392b12; --hot: #ff9b8b; --hot-bg: #42201b;
 }
 * { box-sizing: border-box; }
@@ -45,15 +45,17 @@ textarea { resize: vertical; }
 em { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--hot); color: var(--surface); font-size: 12px; font-style: normal; font-weight: 700; line-height: 20px; text-align: center; }
 .icon-btn em { position: absolute; top: 1px; right: 0; }
 
-/* Marca: las tres barras son los avisos de 7, 3 y 1 día */
-.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.brand i { display: flex; align-items: end; gap: 3px; height: 20px; }
-.brand b { width: 5px; border-radius: 2px; background: var(--primary); height: 20px; }
-.brand b:nth-child(2) { height: 13px; } .brand b:nth-child(3) { height: 7px; background: var(--hot); }
+/* Marca */
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: -.02em; }
+.brand b { font-weight: 700; } .brand i { font-style: normal; color: var(--primary); }
 
-.center, .login { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
-.login form { width: min(360px, 100%); min-width: min(340px, 88vw); display: grid; gap: 16px; text-align: left; }
-.login h1 { margin: 12px 0 4px; }
+.center { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
+.login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+.hero { display: grid; align-content: center; justify-items: center; padding: 32px; background: #111827; color: #c7d2fe; text-align: center; }
+.hero-name { margin: 20px 0 8px; font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: #ffffff; } .hero-name span { color: #a5b4fc; }
+.hero p:not(.hero-name) { font-size: 18px; } .hero small { margin-top: 10px; font-size: 15px; color: #cbd2e0; }
+.login form { align-self: center; justify-self: center; width: min(400px, 100%); display: grid; gap: 16px; padding: 28px; }
+.login h1 { margin-bottom: 4px; }
 
 .shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
 .shell.with-detail { grid-template-columns: 224px minmax(0, 1fr) 400px; }
@@ -124,7 +126,7 @@ label.file { width: fit-content; position: relative; margin-top: 4px; } label.fi
 .comment { display: grid; gap: 8px; justify-items: end; margin-top: 14px; }
 
 .editor { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
-.editor::backdrop { background: rgb(8 18 15 / .5); }
+.editor::backdrop { background: rgb(10 14 26 / .6); }
 .editor form { display: grid; gap: 14px; padding: 18px 22px 22px; }
 .editor header { display: flex; align-items: center; justify-content: space-between; } .editor h2 { font-size: 20px; }
 .editor .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -158,6 +160,7 @@ label.file { width: fit-content; position: relative; margin-top: 4px; } label.fi
   .detail { position: fixed; z-index: 10; inset: 0 0 0 auto; width: min(420px, 100vw); box-shadow: 0 0 40px rgb(0 0 0 / .2); }
 }
 @media (max-width: 760px) {
+  .login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .hero { padding: 36px 24px 30px; } .hero img { width: 76px; height: 76px; } .hero-name { margin: 14px 0 6px; font-size: 30px; } .hero p:not(.hero-name) { font-size: 16px; } .login form { align-self: start; }
   .shell, .shell.with-detail { grid-template-columns: minmax(0, 1fr); }
   .nav { position: fixed; z-index: 8; inset: auto 0 0; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); flex-direction: row; background: var(--surface); border: 0; border-top: 1px solid var(--line); }
   .nav .brand, .nav a span { display: none; }

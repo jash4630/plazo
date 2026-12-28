@@ -18,8 +18,13 @@ export function Login() {
   }
 
   return <main className="login">
+    <section className="hero">
+      <img src="./logo.svg" alt="" width="104" height="104" />
+      <p className="hero-name">Jash<span>Flow</span></p>
+      <p>Organiza. Prioriza. Avanza.</p>
+      <small>Personal Task Manager</small>
+    </section>
     <form onSubmit={submit}>
-      <Brand />
       <h1>{create ? 'Crea tu cuenta' : 'Entra en tus tareas'}</h1>
       {create && <label>Nombre<input name="name" required maxLength={80} autoComplete="name" /></label>}
       <label>Correo electrónico<input name="email" type="email" required autoComplete="email" /></label>
@@ -34,4 +39,4 @@ export function Login() {
   </main>
 }
 
-export const Brand = () => <span className="brand"><i aria-hidden="true"><b /><b /><b /></i>Plazo</span>
+export const Brand = () => <span className="brand"><img src="./logo.svg" alt="" width="32" height="32" /><b>Jash<i>Flow</i></b></span>

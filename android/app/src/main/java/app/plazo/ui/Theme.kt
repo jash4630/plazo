@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-/** Colores de urgencia, propios de Plazo. El resto sale de MaterialTheme. */
+/** Colores de urgencia, propios de JashFlow. El resto sale de MaterialTheme. */
 @Immutable
 data class Urgency(val warm: Color, val warmBg: Color, val hot: Color, val hotBg: Color)
 
@@ -26,24 +26,24 @@ private val DarkUrgency = Urgency(Color(0xFFF0B95C), Color(0xFF392B12), Color(0x
 val LocalUrgency = staticCompositionLocalOf { LightUrgency }
 
 private val Light = lightColorScheme(
-    primary = Color(0xFF0F6B5C), onPrimary = Color.White,
-    primaryContainer = Color(0xFFE0EFEB), onPrimaryContainer = Color(0xFF0F6B5C),
-    secondaryContainer = Color(0xFFE0EFEB), onSecondaryContainer = Color(0xFF0F6B5C),
-    background = Color(0xFFF3F6F5), onBackground = Color(0xFF14211D),
-    surface = Color(0xFFF3F6F5), onSurface = Color(0xFF14211D), onSurfaceVariant = Color(0xFF586862),
+    primary = Color(0xFF5A51E6), onPrimary = Color.White,
+    primaryContainer = Color(0xFFE9E8FD), onPrimaryContainer = Color(0xFF5A51E6),
+    secondaryContainer = Color(0xFFE9E8FD), onSecondaryContainer = Color(0xFF5A51E6),
+    background = Color(0xFFF5F6FB), onBackground = Color(0xFF111827),
+    surface = Color(0xFFF5F6FB), onSurface = Color(0xFF111827), onSurfaceVariant = Color(0xFF565F73),
     surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White, surfaceContainer = Color.White,
-    surfaceContainerHigh = Color.White, surfaceContainerHighest = Color(0xFFE8EEEC),
-    outline = Color(0xFF94A39D), outlineVariant = Color(0xFFD9E1DE), error = Color(0xFFB3301F),
+    surfaceContainerHigh = Color.White, surfaceContainerHighest = Color(0xFFE8EAF4),
+    outline = Color(0xFF8D95AA), outlineVariant = Color(0xFFDCDFEB), error = Color(0xFFB3301F),
 )
 private val Dark = darkColorScheme(
-    primary = Color(0xFF63C9B5), onPrimary = Color(0xFF06231D),
-    primaryContainer = Color(0xFF1D332E), onPrimaryContainer = Color(0xFF63C9B5),
-    secondaryContainer = Color(0xFF1D332E), onSecondaryContainer = Color(0xFF63C9B5),
-    background = Color(0xFF0F1513), onBackground = Color(0xFFE8EFEC),
-    surface = Color(0xFF0F1513), onSurface = Color(0xFFE8EFEC), onSurfaceVariant = Color(0xFF9BABA5),
-    surfaceContainerLowest = Color(0xFF18201D), surfaceContainerLow = Color(0xFF18201D), surfaceContainer = Color(0xFF18201D),
-    surfaceContainerHigh = Color(0xFF18201D), surfaceContainerHighest = Color(0xFF2B3733),
-    outline = Color(0xFF71817B), outlineVariant = Color(0xFF2B3733), error = Color(0xFFFF9B8B),
+    primary = Color(0xFFA5B4FC), onPrimary = Color(0xFF111827),
+    primaryContainer = Color(0xFF2A2F5A), onPrimaryContainer = Color(0xFFA5B4FC),
+    secondaryContainer = Color(0xFF2A2F5A), onSecondaryContainer = Color(0xFFA5B4FC),
+    background = Color(0xFF111827), onBackground = Color(0xFFEEF0FB),
+    surface = Color(0xFF111827), onSurface = Color(0xFFEEF0FB), onSurfaceVariant = Color(0xFFA0A9BF),
+    surfaceContainerLowest = Color(0xFF1A2336), surfaceContainerLow = Color(0xFF1A2336), surfaceContainer = Color(0xFF1A2336),
+    surfaceContainerHigh = Color(0xFF1A2336), surfaceContainerHighest = Color(0xFF2D3850),
+    outline = Color(0xFF78829A), outlineVariant = Color(0xFF2D3850), error = Color(0xFFFF9B8B),
 )
 
 @Composable

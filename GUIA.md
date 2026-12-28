@@ -1,6 +1,6 @@
-# Plazo: guía de instalación por fases
+# JashFlow: guía de instalación por fases
 
-Plazo es un gestor de tareas con app nativa para Android y versión web, sincronizadas entre sí. Cada fase termina con una comprobación. No pases a la siguiente hasta que funcione.
+JashFlow es un gestor de tareas con app nativa para Android y versión web, sincronizadas entre sí. Cada fase termina con una comprobación. No pases a la siguiente hasta que funcione.
 
 No necesitas instalar herramientas de programación: GitHub compila el APK y publica la web.
 
@@ -86,10 +86,10 @@ La firma permite instalar versiones nuevas encima de la anterior.
 ### 3.2 Generar e instalar el APK
 
 1. En **Actions**, elige **APK de Android** y pulsa **Run workflow**. Tarda unos minutos.
-2. En el móvil, abre la página de tu repositorio, entra en **Releases** y descarga `plazo.apk` de la versión **más reciente**. Las anteriores a crear la firma no se pueden actualizar.
+2. En el móvil, abre la página de tu repositorio, entra en **Releases** y descarga `jashflow.apk` de la versión **más reciente**. Las anteriores a crear la firma no se pueden actualizar.
 3. Ábrelo. Android pedirá permiso para instalar aplicaciones desde el navegador: concédelo. Si Play Protect avisa de que no conoce la app, elige instalar de todos modos.
 4. Entra con la misma cuenta que en la web y **permite las notificaciones**.
-5. En **Personas > Ajustes de batería**, busca Plazo y elige *No optimizar* o *Sin restricciones*. En Xiaomi, Huawei, Oppo o Vivo, activa también el inicio automático.
+5. En **Personas > Ajustes de batería**, busca JashFlow y elige *No optimizar* o *Sin restricciones*. En Xiaomi, Huawei, Oppo o Vivo, activa también el inicio automático.
 
 **Comprobación:** crea en el ordenador una tarea que venza mañana. Aparece en el móvil en menos de 30 segundos con la app abierta. Para probar el aviso, consulta la tabla siguiente.
 
@@ -138,7 +138,7 @@ Cuando alguien te asigna una tarea, Supabase pide a Firebase que despierte tu m�
 ### 5.1 Crear el proyecto de Firebase
 
 1. Entra en **console.firebase.google.com** y crea un proyecto llamado `plazo`. Puedes desactivar Google Analytics. Debe quedar en el plan **Spark**.
-2. Añade una app de **Android** con el nombre de paquete exacto `app.plazo`.
+2. Añade una app de **Android** con el nombre de paquete exacto `com.jashflow.app`.
 3. Descarga `google-services.json` y guárdalo en la carpeta `android/app/`. Ignora el resto de pasos que propone Firebase: ya están hechos.
 4. Abre **Configuración del proyecto > Cuentas de servicio** y pulsa **Generar nueva clave privada**. Se descarga un archivo JSON.
 

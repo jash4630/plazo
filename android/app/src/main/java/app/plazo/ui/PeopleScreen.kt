@@ -87,7 +87,7 @@ fun PeopleScreen(vm: AppViewModel, data: Snapshot, me: String, role: String) {
         }
 
         SectionTitle("Avisos en segundo plano")
-        Hint("Si llegan tarde, quita la restricción de batería a Plazo en los ajustes de Android.")
+        Hint("Si llegan tarde, quita la restricción de batería a JashFlow en los ajustes de Android.")
         OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) { Text("Ajustes de batería") }
 
         SectionTitle("Aspecto")

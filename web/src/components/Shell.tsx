@@ -15,7 +15,7 @@ import { TaskList } from './TaskList'
 // Para añadir una sección: una entrada aquí y su componente en <Shell>.
 const VIEWS = [
   ['tasks', tr('Mis tareas'), 'tasks'], ['calendar', tr('Calendario'), 'calendar'], ['requests', tr('Solicitudes'), 'inbox'],
-  ['sent', tr('Asignadas por mí'), 'sent'], ['history', tr('Historial'), 'history'], ['people', tr('Personas'), 'people'],
+  ['sent', tr('Asignadas por mí'), 'sent'], ['history', tr('Historial'), 'history'], ['people', tr('Configuración'), 'settings'],
 ] as const satisfies readonly (readonly [string, string, IconName])[]
 export type View = typeof VIEWS[number][0]
 const currentView = (): View => VIEWS.find(v => v[0] === location.hash.slice(1))?.[0] ?? 'tasks'

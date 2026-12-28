@@ -90,7 +90,7 @@ fun noticeText(notice: Notice): String {
         "task_done" -> "{0} ha completado: {1}"
         "task_modified" -> "{0} ha modificado: {1}"
         "comment" -> "{0} ha comentado en: {1}"
-        "user_pending" -> "{0} quiere acceder. Apruébalo en Personas."
+        "user_pending" -> "{0} quiere acceder. Apruébalo en Configuración."
         else -> return notice.message
     }
     val base = tr(text, data.actor, data.title)

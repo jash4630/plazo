@@ -90,7 +90,7 @@ La firma permite instalar versiones nuevas encima de la anterior.
 2. En el móvil, abre la página de tu repositorio, entra en **Releases** y descarga `jashflow.apk` de la versión **más reciente**. Las anteriores a crear la firma no se pueden actualizar.
 3. Ábrelo. Android pedirá permiso para instalar aplicaciones desde el navegador: concédelo. Si Play Protect avisa de que no conoce la app, elige instalar de todos modos.
 4. Entra con la misma cuenta que en la web y **permite las notificaciones**.
-5. En **Personas > Ajustes de batería**, busca JashFlow y elige *No optimizar* o *Sin restricciones*. En Xiaomi, Huawei, Oppo o Vivo, activa también el inicio automático.
+5. En **Configuración > Ajustes de batería**, busca JashFlow y elige *No optimizar* o *Sin restricciones*. En Xiaomi, Huawei, Oppo o Vivo, activa también el inicio automático.
 
 **Comprobación:** crea en el ordenador una tarea que venza mañana. Aparece en el móvil en uno o dos segundos con la app abierta. Para probar el aviso, consulta la tabla siguiente.
 
@@ -113,7 +113,7 @@ La firma permite instalar versiones nuevas encima de la anterior.
 ## Fase 4. Equipo y permisos
 
 1. Envía a la otra persona la dirección de la web o el APK para que cree su cuenta.
-2. En **Personas > Usuarios y roles**, pulsa **Dar acceso**. Hasta entonces no puede ver ni hacer nada.
+2. En **Configuración > Usuarios y roles**, pulsa **Dar acceso**. Hasta entonces no puede ver ni hacer nada.
 3. En **Quién puede asignarme tareas**, activa a esa persona.
 4. Ya puede crear una tarea y elegirte en el campo **Para**.
 5. Tú la recibes en **Solicitudes** y puedes aceptarla, modificarla o rechazarla con un motivo. La otra persona recibe tu respuesta.
@@ -233,7 +233,7 @@ El plan gratuito no incluye copias automáticas. Una vez al mes, abre cada tabla
 | Al crear una cuenta pide confirmar el correo | Repite el paso 5 de la fase 1, borra ese usuario en **Authentication > Users** y créalo de nuevo |
 | No hay conexión, pero sí tengo internet | Comprueba en supabase.com si el proyecto está pausado y restáuralo |
 | *Aplicación no instalada* al actualizar | El APK tiene otra firma. Desinstala la app y repite el apartado 3.1. Tus tareas siguen en el servidor |
-| Un usuario olvidó su contraseña | Ejecuta en SQL Editor la consulta de abajo y pídele que la cambie en **Personas** |
+| Un usuario olvidó su contraseña | Ejecuta en SQL Editor la consulta de abajo y pídele que la cambie en **Configuración** |
 | Falla la compilación en Actions | Abre el paso en rojo y copia el mensaje de error |
 
 ```sql

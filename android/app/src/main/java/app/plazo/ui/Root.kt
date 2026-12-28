@@ -16,7 +16,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,7 +59,7 @@ private val TABS = listOf(
     Tab("Calendario", Icons.Filled.DateRange),
     Tab("Solicitudes", Icons.Filled.Email),
     Tab("Historial", Icons.Filled.CheckCircle),
-    Tab("Personas", Icons.Filled.Person),
+    Tab("Configuración", Icons.Filled.Settings),
 )
 
 @Composable
@@ -152,7 +153,7 @@ private fun Home(vm: AppViewModel, data: Snapshot, me: String, role: String, sna
                                 Icon(item.icon, contentDescription = null)
                             }
                         },
-                        label = { Text(tr(item.label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(tr(item.label), maxLines = 1, softWrap = false, fontSize = 10.sp, letterSpacing = 0.sp) },
                     )
                 }
             }

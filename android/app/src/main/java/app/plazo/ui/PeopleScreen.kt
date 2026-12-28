@@ -44,7 +44,7 @@ fun PeopleScreen(vm: AppViewModel, data: Snapshot, me: String, role: String) {
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(tr("Personas y ajustes"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        Text(tr("Configuración"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
 
         val unread = data.notices.count { it.readAt == null }
         SectionTitle(if (unread > 0) tr("Avisos ({0} sin leer)", unread) else tr("Avisos"))

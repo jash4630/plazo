@@ -32,7 +32,7 @@ export function noticeText({ type, data, message }: Notice) {
     task_request: '{0} te propone: {1}', task_rejected: '{0} ha rechazado: {1}', task_done: '{0} ha completado: {1}',
     task_accepted: data.changed ? '{0} ha aceptado con cambios: {1}' : '{0} ha aceptado: {1}',
     task_modified: '{0} ha modificado: {1}', comment: '{0} ha comentado en: {1}',
-    user_pending: '{0} quiere acceder. Apruébalo en Personas.',
+    user_pending: '{0} quiere acceder. Apruébalo en Configuración.',
   }[type]
   if (!text) return message
   const base = tr(text, data.actor, data.title ?? '')
